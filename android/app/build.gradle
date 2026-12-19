@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.sonora.music'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.sonora.music'
+        minSdk 24
+        targetSdk 35
+        versionCode 13
+        versionName '2.6.2'
+    }
+}

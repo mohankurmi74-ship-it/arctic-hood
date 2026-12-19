@@ -1,0 +1,36 @@
+# Website files (excluded - music apps & source only)
+website/
+
+# IDE, handoff notes, and debug screenshots
+.idea/
+phone-screens/
+CODEX_HANDOFF.md
+thumb.png
+Sonora-preview.png
+Sonora-Lyrics.png
+verify-*.ps1
+
+# Unrelated tools and reference vendor clones
+tools/freeai-mcp/
+vendor/ytm-rs/
+
+# Local downloaded music cache
+Music/Downloads/
+
+# Compiled binaries & build artifacts (distributed via GitHub Releases)
+Arctic hood.exe
+Arctic-hood-Windows.zip
+Microsoft.Web.WebView2.Core.dll
+Microsoft.Web.WebView2.Wpf.dll
+WebView2Loader.dll
+*.exe
+*.dll
+*.idsig
+*.log
+
+# Android build intermediates & local test/emulator directories
+android/build/*
+!android/build/sonora-debug.keystore
+android/app/build/
+android/.gradle/
+android/local.properties

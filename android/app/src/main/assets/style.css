@@ -1,0 +1,377 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{
+  --bg:#120406;--fg:#fff0dc;--accent:#790b13;--muted:#c5a7a2;--panel:#2a1115;--card:#210c10;--elevated:#321419;--soft:#ffffff16;
+  --bar:0%;--font:Georgia,serif;--lyricFont:Georgia,serif;--size:27px;--lit:#fff0dc;--dim:#c5a7a2;--align:left;--glow:#790b13;
+}
+body{margin:0;background:var(--bg);color:var(--fg);height:100vh;height:100dvh;display:flex;flex-direction:column;font:15px system-ui,-apple-system,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit;border:0}
+button{background:none;min-width:38px;min-height:42px;padding:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:active{opacity:.7;transform:scale(.97)}
+svg{width:22px;height:22px;flex:none}
+header,nav,#mini,.flex,.row,.line{display:flex;align-items:center;gap:6px}
+
+/* Spotify Compact Top Header */
+header{padding:8px 16px 4px;flex:none;gap:10px;background:transparent}
+.avatarBadge{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;background:var(--accent);color:#fff0dc;font:700 13px system-ui;padding:0;box-shadow:0 2px 10px #0004}
+header strong{font:700 22px var(--font);letter-spacing:-0.4px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Main Workspace */
+main{flex:1;min-height:0;overflow:auto;padding:4px 16px 24px;background:radial-gradient(ellipse 115% 280px at 0 0,var(--panel),transparent 72%);overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+main::-webkit-scrollbar{display:none}
+h1,h2,h3,p{margin:0}
+h1{font:700 26px var(--font);letter-spacing:-.5px;margin:10px 0 12px}
+h2{font:700 19px var(--font);letter-spacing:-.2px;margin:20px 0 10px}
+p,small{color:var(--muted);line-height:1.45}
+p{padding:8px 0}
+.flex{justify-content:space-between;flex-wrap:wrap}
+
+/* Spotify Quick-Pick 2x3 Compact Grid */
+.spQuickGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
+.spQuickTile{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--soft);border-radius:8px;overflow:hidden;padding:0 10px 0 0;min-height:54px;text-align:left;justify-content:flex-start}
+.spQuickTile .art{width:54px;height:54px;border-radius:0;flex:none}
+.spQuickTile.likedTile .art{background:linear-gradient(135deg,#790B13,#C83246 65%,#FFF0DC)}
+.spQuickTile span{font:600 13px/1.25 system-ui;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Filter Chips & Browse Grid */
+.rail{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:4px 16px 6px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.chip,.primary{border-radius:999px;background:var(--soft);white-space:nowrap;padding:0 16px;min-width:max-content;min-height:36px;font:600 13px system-ui}
+.primary,.chosen{background:var(--fg);color:var(--bg);font-weight:700}
+.spFilters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.spFilters::-webkit-scrollbar{display:none}
+.browseGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.browseCard{position:relative;border-radius:12px;min-height:84px;padding:14px;align-items:flex-start;justify-content:flex-start;text-align:left;font:700 15px var(--font);color:#fff0dc;overflow:hidden;border:1px solid #ffffff1c}
+.browseCard svg{position:absolute;right:10px;bottom:10px;width:34px;height:34px;opacity:.28;transform:rotate(-14deg)}
+
+/* Cards & Song Rows */
+.card{width:clamp(124px,36vw,166px);flex:none;display:block;text-align:left;padding:0}
+.art{display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),var(--panel));overflow:hidden;position:relative;flex:none;border-radius:8px;width:100%;aspect-ratio:1}
+.art svg{width:42%;height:42%;opacity:.82}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.artist .art,.spin{border-radius:50%}
+.card b,.card small,.meta b,.meta small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;width:100%}
+.card b{margin-top:8px;font-size:13.5px}
+.card small{font-size:12px;margin-top:2px}
+.meta{min-width:0;flex:1;display:block;text-align:left;padding:4px 10px}
+.meta b{font-size:14.5px;font-weight:600}
+.meta small{font-size:12.5px;margin-top:2px}
+.row{margin:3px -6px;padding:4px 6px;border-radius:10px;gap:2px}
+.row .art{width:48px;height:48px;border-radius:6px}
+.row.current{background:var(--soft)}
+.row.current .meta b{color:var(--accent);filter:brightness(1.55)}
+.rankNo{width:22px;text-align:center;font:600 12px monospace;color:var(--muted);flex:none}
+.rowActions{display:flex;align-items:center;flex:none}
+.rowActions button{min-width:34px;min-height:36px;padding:4px;color:var(--muted)}
+.rowActions button.liked{color:var(--accent);filter:brightness(1.55)}
+.badgeE{display:inline-block;font:700 9px system-ui;padding:1px 4px;border-radius:3px;background:var(--muted);color:var(--bg);margin-right:5px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px;margin:10px 0}
+.tile{background:var(--card);border:1px solid var(--soft);border-radius:10px;min-height:56px;justify-content:flex-start;text-align:left;padding:10px;gap:10px;font-weight:600;font-size:14px}
+
+/* Spotify Search Box & Live Song Suggestions */
+.spSearchWrap{position:sticky;top:0;z-index:4;background:var(--bg);margin:-4px -16px 8px;padding:8px 16px 6px;border-bottom:1px solid var(--soft)}
+.spSearchBox{display:flex;align-items:center;background:#fff0dc;color:#18060a;border-radius:10px;padding:0 8px 0 12px;min-height:46px;gap:8px}
+.spSearchBox svg{width:20px;height:20px;color:#18060a}
+.spSearchBox input{flex:1;background:transparent!important;color:#18060a!important;padding:10px 4px!important;border-radius:0!important;margin:0;outline:none;font:600 14.5px system-ui}
+.spSearchBox input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.spSearchBox input::placeholder{color:#5e4246}
+.spSearchBox .clearBtn{min-width:32px;min-height:32px;padding:4px;color:#18060a;font-size:18px;font-weight:700}
+.suggestBox{background:var(--card);border:1px solid var(--soft);border-radius:12px;margin:8px 0;padding:6px;display:flex;flex-direction:column;gap:2px}
+.suggestRow{width:100%;justify-content:flex-start;text-align:left;padding:8px 10px;min-height:42px;border-radius:8px;gap:10px}
+.suggestRow:active{background:var(--soft)}
+.suggestRow .art{width:38px;height:38px;border-radius:5px;flex:none}
+.suggestTxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.suggestTxt b{font:600 14px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggestTxt small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Forms & Modals */
+input:not([type=range]),select{background:var(--panel);border-radius:12px;padding:11px 12px;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--fg);margin:0;min-height:34px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:11px 0}
+label input{max-width:50%!important}
+#modal{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:end}
+article{background:var(--bg);border-radius:24px 24px 0 0;width:min(100%,620px);max-height:85vh;overflow:auto;margin:auto auto 0;padding:14px 20px 28px;border:1px solid var(--soft)}
+article button{display:flex;width:100%;justify-content:flex-start;text-align:left;padding:11px 12px;gap:12px;border-radius:10px}
+article input{display:block;width:100%;margin:10px 0}
+aside{position:fixed;bottom:135px;z-index:30;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font:600 13.5px system-ui;padding:10px 18px;border-radius:999px;width:max-content;max-width:88vw;box-shadow:0 8px 24px #0008}
+
+/* Spotify Floating Mini Player & Bottom Nav */
+#mini{position:relative;background:var(--elevated);border:1px solid var(--soft);padding:6px 8px 8px;margin:0 8px 4px;border-radius:12px;flex:none;overflow:hidden;gap:4px;box-shadow:0 6px 20px #0006}
+#mini:after{content:"";position:absolute;bottom:0;left:8px;height:2.5px;border-radius:2px;background:var(--fg);width:calc(var(--bar) - 16px);max-width:calc(100% - 16px)}
+#mini .art{width:44px;height:44px;border-radius:7px}
+#mini .meta{width:0;padding:2px 8px}
+nav{flex:none;padding:4px 4px 8px;gap:0;background:linear-gradient(transparent,var(--bg) 30%);border-top:1px solid var(--soft)}
+nav button{flex:1;flex-direction:column;font:600 10.5px system-ui;color:var(--muted);padding:6px 0;gap:3px;min-height:48px}
+nav .on{color:var(--fg)}
+nav .on svg{transform:scale(1.08)}
+
+/* Spotify Now Playing Screen */
+.player{max-width:540px;margin:auto;padding-bottom:14px}
+.spPlayerTop{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px}
+.spPlayerTop small{font:700 11px system-ui;letter-spacing:1.1px;text-transform:uppercase;color:var(--fg);opacity:.85;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover{width:min(86vw,38vh,390px);margin:8px auto 18px;box-shadow:0 16px 42px #0008;border-radius:16px}
+.cover .art{border-radius:inherit}
+.player .meta{padding-left:0;width:auto}
+.player .meta b{font:700 22px var(--font)}
+.controls{margin:6px 0 10px}
+.controls button{width:17%;min-height:48px}
+.controls svg{width:26px;height:26px}
+.controls .primary{height:60px;width:60px;min-width:60px;border-radius:50%;background:var(--fg);color:var(--bg)}
+.active{color:var(--fg);background:var(--soft);border-radius:999px}
+.spDeviceBar{display:flex;align-items:center;justify-content:center;gap:7px;margin:4px auto 2px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);font:600 12px system-ui;color:var(--fg);width:max-content;max-width:90%}
+.spDeviceBar.bt{background:rgba(30,215,96,0.16);border-color:rgba(30,215,96,0.45);color:#b9ffcf}
+.spDeviceDot{width:7px;height:7px;border-radius:50%;background:#1ed760;box-shadow:0 0 8px #1ed760}
+.spLyricsCard{margin-top:14px;border-radius:16px;padding:14px 16px 16px;border:1px solid #ffffff24;box-shadow:0 10px 28px #0005;cursor:pointer}
+.spLyricsCardHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:700 13px system-ui;color:#ffffff}
+.spLyricsPill{background:#00000044;color:#fff;border-radius:999px;padding:4px 11px;font:600 11.5px system-ui}
+.spLyricsPreview{font:700 18px/1.35 var(--lyricFont);color:#ffffff;text-shadow:0 2px 10px #0006;min-height:48px}
+.spLyricsPreviewNext{font:600 15px/1.35 var(--lyricFont);color:#ffffffaa;margin-top:4px}
+
+/* WINDOWS-IDENTICAL LYRICS WINDOW */
+body.inLyrics header,body.inLyrics #mini,body.inLyrics nav,body.inPlayer header{display:none!important}
+.lyricPage{position:relative;display:flex;flex-direction:column;padding:10px 14px 12px!important;overflow:hidden!important;background:#0a0b10}
+#bgBackdrop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.winLyricsShell{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;min-height:0;gap:8px}
+
+/* Windows Top Header & Controls */
+.winTopRow{display:flex;align-items:center;gap:10px;flex:none}
+.winTopRow .art{width:42px;height:42px;border-radius:6px}
+.winTrackMeta{flex:1;min-width:0}
+.winTrackMeta b{display:block;font:700 16px var(--font);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.winTrackMeta small{display:block;font:500 12px system-ui;color:rgba(255,255,255,0.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.winCloseBtn{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;background:rgba(0,0,0,0.34);color:#fff;font-size:17px}
+.winActionStrip{display:flex;align-items:center;gap:6px;overflow-x:auto;flex:none;scrollbar-width:none;padding-bottom:2px}
+.winActionStrip::-webkit-scrollbar{display:none}
+.winCtrlPill{flex:none;min-width:max-content;border-radius:999px;background:rgba(0,0,0,0.38);border:1px solid rgba(255,255,255,0.20);color:#fff;padding:5px 12px;min-height:30px;font:600 11.5px system-ui;white-space:nowrap}
+.winCtrlPill.on{background:#1db954;color:#000;border-color:#1db954}
+.winOffsetLabel{flex:none;font:600 11px monospace;color:rgba(255,255,255,0.88);padding:0 3px;white-space:nowrap}
+
+/* Windows Style Pill Strip */
+.winStyleStrip{display:flex;align-items:center;gap:8px;overflow-x:auto;flex:none;scrollbar-width:none;padding:2px 0}
+.winStyleStrip::-webkit-scrollbar{display:none}
+.winStylePill{flex:none;min-width:max-content;border-radius:16px;background:rgba(10,12,20,0.52);border:1px solid rgba(255,255,255,0.22);color:#fff;padding:5px 13px;min-height:32px;font:600 12px system-ui;white-space:nowrap}
+.winStylePill.sel{background:#ffffff;color:#000000;font-weight:700;border-color:#ffffff}
+
+/* Windows Hero Frame */
+.winHeroRow{display:flex;align-items:stretch;gap:12px;flex:none}
+.winCoverSlot{width:146px;flex:none;display:none}
+@media(min-width:680px){.winCoverSlot.on{display:block}}
+.winHeroFrame{flex:1;min-width:0;position:relative;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:150px;max-height:36vh;background:rgba(6,8,14,0.40);border:1px solid rgba(255,255,255,0.18);padding:10px 12px}
+.winHeroFrame.transparent{background:transparent;border-color:transparent;padding:0}
+.lyricPage.stageOnly .winHeroFrame{flex:1;max-height:none}
+.lyricPage.stageOnly .winSyncedList{display:none!important}
+#heroCanvas{width:100%;aspect-ratio:960/420;max-height:100%;display:block}
+#heroDom{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+/* Windows Timeline Row */
+.winTimeline{display:flex;align-items:center;gap:10px;flex:none;padding:2px 2px 0}
+.winTimeline span{font:600 11px monospace;color:rgba(255,255,255,0.85);min-width:34px}
+.winTimeline input{flex:1;min-height:24px;accent-color:#ffffff}
+
+/* Windows Bottom Synced Lyrics List */
+.winSyncedList{flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding:8px 0 42px;display:flex;flex-direction:column;gap:6px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;transform:translateZ(0)}
+.winSyncedList::-webkit-scrollbar{display:none}
+.winSyncRow{flex:none;display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;justify-content:flex-start;padding:10px 12px;border-radius:12px;min-height:44px;transition:background .18s}
+.winSyncRow.active{background:rgba(255,255,255,0.16)}
+.winSyncStamp{font:600 11px monospace;color:rgba(255,255,255,0.68);width:42px;flex:none;padding-top:4px}
+.winSyncTxt{flex:1;min-width:0;font:600 17px/1.38 var(--lyricFont);color:rgba(255,255,255,0.74)}
+.winSyncRow.past .winSyncTxt{opacity:.48}
+.winSyncRow.active .winSyncTxt{font-size:19.5px;line-height:1.35;font-weight:700;color:#ffffff;opacity:1}
+.winSyncSub{display:block;font:500 12.5px system-ui;color:rgba(220,235,255,0.82);margin-top:3px}
+
+/* Windows DOM Hero Style Classes */
+.winDots{display:flex;gap:10px;justify-content:center;padding:16px}
+.winDots span{width:10px;height:10px;border-radius:50%;background:#fff;animation:dotPulse .51s ease-in-out infinite alternate}
+@keyframes dotPulse{from{opacity:.26}to{opacity:1}}
+
+.winPosterStack{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:100%;text-align:center}
+.winWallTilt{transform:perspective(420px) skew(-8deg,-4deg)}
+.winCtxLine{font:600 13px/1.3 var(--lyricFont);color:rgba(255,255,255,0.52);max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.winWordsWrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px}
+.winKineticWord{font:700 22px/1.25 var(--lyricFont);color:rgba(255,255,255,0.46);padding:2px 7px;border-radius:6px;transition:transform .16s ease-out,color .16s ease-out,background-color .16s ease-out;display:inline-block}
+.winKineticWord.sung{color:#ffffff}
+.winKineticWord.hot{font-weight:900;box-shadow:0 4px 16px #0006;transform:scale(1.1)}
+.winWeatherWord{font:700 23px/1.25 var(--lyricFont);color:rgba(255,255,255,0.62);text-shadow:0 2px 10px #000b;transition:transform .16s ease-out,color .16s ease-out;display:inline-block}
+.winWeatherWord.sung{color:#ffffff}
+.winWeatherWord.hot{font-weight:900;transform:scale(1.08);text-shadow:0 0 16px currentColor}
+.winComicTile{background:#1c1e2b;color:#fff;border:2px solid #120f1b;padding:4px 10px;border-radius:6px;font:800 18px system-ui;box-shadow:4px 5px 0 #0e0a14;transition:transform .16s ease-out,background-color .16s ease-out,color .16s ease-out;display:inline-block}
+.winComicTile.comic{background:#fff;color:#000;font:900 19px Impact,system-ui}
+.winComicTile.hot{background:#ffdd28;color:#000;transform:scale(1.08)}
+
+.winCodeCard{width:100%;max-width:560px;background:rgba(14,16,22,0.84);border:1px solid #ffffff38;border-radius:12px;padding:15px 18px;font-family:monospace;text-align:left;box-shadow:0 10px 28px #0007}
+.winCodeDim{color:rgba(255,255,255,0.52);font-size:12px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.winCodeNext{color:rgba(255,255,255,0.48);font-size:11.5px;margin:9px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.winCodeActive{font-size:17px;font-weight:700;line-height:1.4;margin:2px 0;word-break:break-word}
+.winCodeCursor{color:#ff4b6e;animation:blink .9s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+.winPaperSheet{background:linear-gradient(#fef8e4,#e7dabc);color:#2c231b;border-radius:4px;padding:12px 18px;transform:rotate(-1.3deg);box-shadow:0 8px 22px #0008;max-width:92%;text-align:center}
+.winPaperStamp{font:700 11px monospace;color:#5f4e3b;margin-bottom:4px}
+.winPaperCtx{font:600 12px monospace;color:#5f4e3b;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.winPaperWords{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;margin:6px 0;font:700 18px monospace}
+.winPaperWords span{padding:1px 5px;border-radius:4px;color:#6b5744}
+.winPaperWords span.sung{color:#2c231b}
+.winPaperWords span.hot{background:#ffde73;color:#1d140c;font-weight:900}
+
+/* Style 3: Constellation */
+.winConstellation{display:flex;align-items:center;width:100%;height:100%;gap:8px}
+.winConstFocus{width:28%;min-width:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.winOrbitSeal{position:relative;width:54px;height:54px;display:grid;place-items:center;margin-bottom:6px}
+.winOrbitRing{position:absolute;inset:0;border-radius:50%;border:1.5px dashed #fff;animation:spin 8s linear infinite}
+.winCenterStar{font-size:24px;color:#fff;text-shadow:0 0 12px #768dff;animation:starBeat .95s ease-in-out infinite alternate}
+@keyframes starBeat{from{transform:scale(.9)}to{transform:scale(1.2)}}
+.winConstFocalWord{font:800 20px var(--lyricFont);color:#fff;text-shadow:0 0 12px #768dff;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.winConstSky{position:relative;flex:1;height:100%;min-height:150px}
+.winConstSvg{width:100%;height:100%}
+.winConstNodeLabel{position:absolute;transform:translate(-50%,-50%);font:600 13px var(--lyricFont);color:rgba(255,255,255,0.68);white-space:nowrap}
+.winConstNodeLabel.sung{color:#ffffff}
+.winConstNodeLabel.hot{font:800 16px var(--lyricFont);color:#fff;text-shadow:0 0 12px #fff}
+
+/* Style 4: Branches */
+.winBranchStage{position:relative;width:100%;height:100%;min-height:155px;transform-origin:6% 58%;animation:branchSway 4.4s ease-in-out infinite}
+@keyframes branchSway{0%,100%{transform:rotate(-2deg) translateX(-4px)}50%{transform:rotate(2deg) translateX(4px)}}
+.winBranchSvg{width:100%;height:100%}
+.winBranchPill{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:999px;background:rgba(22,34,28,0.65);border:1px solid rgba(160,235,175,0.35);font:600 12.5px var(--lyricFont);color:rgba(255,255,255,0.72);white-space:nowrap}
+.winBranchPill.sung{background:rgba(22,42,32,0.85);color:#fff;border-color:rgba(160,235,175,0.72)}
+.winBranchPill.hot{background:#7ee09a;color:#0a180e;border-color:#fff;font-weight:800;font-size:14.5px;box-shadow:0 0 14px #86ec9e}
+
+/* Style 5: Exact Windows Message Bubbles (zero-blink fixed-geometry word highlight + SVG tails) */
+.winMsgWrap{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;padding:4px 6px}
+.winMsgRow{position:relative;display:flex;align-items:flex-end;max-width:86%}
+.winMsgRow.right{align-self:flex-end;padding-right:8px}
+.winMsgRow.left{align-self:flex-start;padding-left:8px}
+.winMsgTail{position:absolute;bottom:1px;width:12px;height:11px;pointer-events:none}
+.winMsgTail.right{right:0}.winMsgTail.left{left:0}
+.winMsgBubble{width:100%;padding:10px 15px;border-radius:20px;box-shadow:0 6px 18px #0006;transition:transform .16s ease-out}
+.winMsgBubble.prior{background:rgba(36,36,44,0.92);border:1px solid rgba(255,255,255,0.20);font-size:13px;padding:9px 14px}
+.winMsgBubble.prior.left{border-bottom-left-radius:5px}
+.winMsgBubble.prior.right{border-bottom-right-radius:5px}
+.winMsgSub{font-size:10.5px;color:rgba(255,255,255,0.62);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.winMsgBubble.live{border:1px solid rgba(255,255,255,0.32);border-bottom:0;font:700 16px/1.38 var(--lyricFont);color:#fff;min-width:160px;display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.winMsgBubble.live.right{background:linear-gradient(#2a98ff,#0a78f8);border-bottom-right-radius:5px;box-shadow:0 8px 20px rgba(10,120,248,0.42)}
+.winMsgBubble.live.left{background:linear-gradient(#763ee8,#5226b9);border-bottom-left-radius:5px;box-shadow:0 8px 20px rgba(82,38,185,0.42)}
+.winMsgBubble.live span{display:inline-block;padding:1px 5px;border-radius:7px;font-weight:700;transition:background-color .14s ease-out,color .14s ease-out}
+.winMsgWordHot{background:rgba(255,255,255,0.28);color:#fff}
+.winMsgWordSung{background:transparent;color:#fff}
+.winMsgWordWait{background:transparent;color:rgba(255,255,255,0.58)}
+
+/* Style 20: 3D Album Cover Stage */
+.win3DStage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:175px}
+.win3DBackSleeve{position:absolute;width:142px;height:142px;border-radius:12px;border:1px solid #ffffff66;opacity:.48}
+.win3DBackSleeve.left{transform:translateX(-64px) rotate(-11deg)}
+.win3DBackSleeve.right{transform:translateX(64px) rotate(9deg);opacity:.78}
+.win3DCoverCard{position:relative;width:154px;height:154px;border-radius:14px;overflow:hidden;border:2px solid #ffffff66;border-right-width:4px;border-bottom-width:6px;background:#0c0e16;animation:coverFloat 6.4s ease-in-out infinite}
+@keyframes coverFloat{0%,100%{transform:skew(-2deg,1deg) rotate(-1deg)}50%{transform:skew(2deg,-1deg) rotate(1deg)}}
+.win3DCoverCard img{width:100%;height:100%;object-fit:cover;display:block}
+.win3DSheen{position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,0.26),transparent 45%)}
+.win3DScrim{position:absolute;inset:0;background:linear-gradient(transparent 10%,rgba(6,8,16,0.7) 52%,rgba(4,6,12,0.95))}
+.win3DEdition{position:absolute;top:8px;left:8px;font:700 8.5px monospace;color:#fff;background:rgba(10,14,24,0.68);padding:2px 6px;border-radius:999px;border:1px solid #ffffff44}
+.win3DOverlay{position:absolute;left:9px;right:9px;bottom:8px;text-align:left}
+.win3DPrev{font:500 9.5px var(--lyricFont);color:rgba(255,255,255,0.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win3DCur{font:800 12px/1.25 var(--lyricFont);margin-top:2px}
+.win3DProg{height:3px;border-radius:2px;background:rgba(255,255,255,0.26);margin-top:6px;overflow:hidden}
+.win3DProgFill{height:100%;border-radius:2px}
+
+/* Style 25: Exact Windows Receipt Printer */
+.winHeroFrame.receiptFrame{padding:4px;height:clamp(210px,39vh,355px);max-height:none}
+.receiptFrame #heroDom{align-items:center}
+.winRecViewport{position:relative;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:none}
+.winReceiptWrap{max-height:100%;width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center}
+.winSlot{width:100%;height:18px;border-radius:8px;background:linear-gradient(#92949a,#f4f5f8);padding:4px 10px;box-shadow:0 4px 10px #0009;z-index:2}
+.winSlotBar{position:relative;height:10px;border-radius:5px;background:#0f1114}
+.winLed{position:absolute;right:14px;top:3px;width:24px;height:4px;border-radius:3px;background:#c5ff34;box-shadow:0 0 9px #c5ff34}
+.winPaper{display:flex;flex-direction:column;min-height:0;position:relative;width:93%;background:#f7f7f1;color:#111;padding:10px 14px 12px;font-family:monospace;text-align:center;box-shadow:0 6px 18px #0007}
+.winRecHead{font:900 13px monospace;letter-spacing:1.2px}
+.winRecTitle{font-size:10px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 6px}
+.winRecWindow{display:flex;flex-direction:column;will-change:transform}
+.winRecRow{display:flex;align-items:center;gap:6px;min-height:42px;padding:5px 3px;font-size:13px;line-height:1.45;border-radius:3px;text-align:left}
+.winRecRow.active{background:#deebb1;font-weight:800}
+.winRecNo{width:28px;flex:none;color:#222}
+.winRecMid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.winRecText{width:100%;white-space:normal;overflow-wrap:anywhere;font-weight:700}
+.winRecText span{white-space:normal;overflow-wrap:anywhere}
+@media(max-height:650px){.winPaper .barcode,.winPaper .winRecTotal{display:none}}
+.winRecLeader{height:2px;border-bottom:1px dotted rgba(0,0,0,0.45)}
+.winRecWordHot{background:#111;color:#fff;border-radius:2px}
+.winRecWordDone{color:#000}
+.winRecWordWait{color:#57604b}
+.winRecTime{flex:none;font-weight:700;min-width:40px;text-align:right}
+.winRecTotal{display:flex;justify-content:space-between;border-top:1px solid #111;margin-top:6px;padding-top:5px;font:900 12px monospace}
+.barcode{width:56%;height:12px;margin:6px auto 0;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 3px,#111 3px 4px,transparent 4px 6px,#111 6px 10px,transparent 10px 11px)}
+.winRecTear{position:absolute;left:0;right:0;top:100%;height:7px;background:linear-gradient(135deg,#f7f7f1 50%,transparent 51%) 0 0/12px 7px,linear-gradient(225deg,#f7f7f1 50%,transparent 51%) 0 0/12px 7px}
+
+/* =========================================================================
+ * BitChord-style Home, Explore and Replay surfaces
+ * ========================================================================= */
+.spSectionHead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:18px 0 8px}
+.spSectionTitles{min-width:0}
+.spSectionHead h2{margin:0;font:700 19px var(--font);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spSectionTitles small{display:block;font:600 11.5px system-ui;color:var(--muted);margin-top:2px}
+.spSectionActions{display:flex;gap:6px;flex:none}
+.spSectionActions .chip{min-height:30px;padding:0 13px;font-size:12px}
+.railWrap{display:block}
+
+/* Top Picks for You: tall artwork cards with a tinted footer */
+.tallCard{width:clamp(140px,42vw,182px);border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--soft);padding:0;display:block}
+.tallCard .art{border-radius:0;aspect-ratio:1/1.04}
+.tallFoot{display:block;text-align:left;padding:8px 10px 11px}
+.tallFoot b{display:block;font:700 13.5px/1.25 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tallFoot small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Find Your Mood */
+.moodGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 6px}
+@media(min-width:560px){.moodGrid{grid-template-columns:repeat(3,1fr)}}
+.moodTile{min-height:76px;border-radius:12px;border:1px solid #ffffff1f;justify-content:flex-start;align-items:flex-end;padding:10px 12px;overflow:hidden;text-align:left}
+.moodTxt b{display:block;font:700 16px var(--font);color:#fff}
+.moodTxt small{display:block;font:600 11.5px system-ui;color:rgba(255,255,255,.72);margin-top:3px}
+
+/* Explore category grid */
+.exploreGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:6px 0 10px}
+@media(min-width:560px){.exploreGrid{grid-template-columns:repeat(3,1fr)}}
+.exploreCard{position:relative;min-height:98px;border-radius:14px;border:1px solid #ffffff20;justify-content:flex-start;align-items:flex-end;padding:12px 14px;overflow:hidden;text-align:left}
+.exploreCard svg{position:absolute;right:8px;top:8px;width:30px;height:30px;opacity:.3;transform:rotate(12deg)}
+.exploreTxt{position:relative}
+.exploreTxt b{display:block;font:700 17px var(--font);color:#fff}
+.exploreTxt small{display:block;font:600 11.5px system-ui;color:rgba(255,255,255,.74);margin-top:3px}
+
+/* Replay recap */
+.statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 4px}
+@media(min-width:560px){.statGrid{grid-template-columns:repeat(4,1fr)}}
+.statCard{background:linear-gradient(160deg,var(--elevated),var(--card));border:1px solid var(--soft);border-radius:14px;padding:14px 14px 12px;text-align:left;min-height:76px}
+.statCard b{font:700 23px/1.25 var(--font);letter-spacing:-.4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.statCard small{display:block;font:600 11.5px system-ui;color:var(--muted);margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* Search polish: loading row, recent searches, result label */
+.suggestLoading{display:flex;align-items:center;gap:8px;padding:9px 10px;min-height:40px;color:var(--muted);font:600 12.5px system-ui}
+.recentRow{display:flex;align-items:center;gap:2px;padding:0 4px 0 0}
+.recentRow .grow{flex:1;min-width:0;justify-content:flex-start}
+.suggestDel{min-width:38px;min-height:38px;color:var(--muted);font-size:18px;font-weight:700}
+.resultLine{font:600 12.5px system-ui;color:var(--muted);padding:2px 0 6px}
+.loadingLine{font:600 13px system-ui;color:var(--muted);padding:10px 0}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.playing .spin{animation:spin 22s infinite linear}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.brandLogo{width:36px;height:36px;object-fit:contain;flex:none;border-radius:8px}header strong{font:bold 22px system-ui,sans-serif;letter-spacing:-.6px}
+
+/* Typewriter Paper, style 18 only. The same muted pink, black rail and centred carriage as the reference. */
+.pinkTypewriter{width:min(100%,710px);height:clamp(210px,39vh,470px);position:relative;margin:auto;color:#2d172d;filter:drop-shadow(0 12px 16px #0007);font-family:monospace}
+.pinkTypePaper{position:absolute;inset:0 2% 28%;border:1px solid #ead6e8;border-radius:12% 12% 3px 3px / 22% 22% 3px 3px;background:linear-gradient(140deg,#d5b4cf,#bf96b9 74%,#c9a4c4);box-shadow:inset 1px 2px 4px #ffffff50;overflow:hidden}
+.pinkTypePaper:after,.pinkTypeBase:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#51354a26 .6px,transparent .8px);background-size:7px 9px;opacity:.18;pointer-events:none}
+.pinkTypeInk{position:absolute;left:18%;right:10%;bottom:12%;font:bold clamp(14px,3.8vw,26px)/1.24 'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:66%;overflow:hidden;text-shadow:.4px .5px #2d172d70;letter-spacing:.35px}
+.pinkTypePrior{opacity:.8}
+.pinkTypeCaret{display:inline-block;width:1px;color:#281324;text-shadow:none}
+.pinkTypeRail{position:absolute;left:0;right:0;top:69%;height:18px;background:linear-gradient(#161019,#524250 32%,#08070b 65%,#312230);border:2px solid #231322;box-shadow:0 2px 2px #0009;z-index:2}
+.pinkTypeRail:before,.pinkTypeRail:after{content:"";position:absolute;top:-6px;width:12px;height:29px;border-radius:3px;background:#181019}
+.pinkTypeRail:before{left:0}.pinkTypeRail:after{right:0}
+.pinkTypeCarriage{position:absolute;left:43%;top:-9px;width:82px;height:39px;border-radius:9px 9px 20px 20px;background:linear-gradient(140deg,#dfbed7,#bc91b1);box-shadow:0 3px 3px #0008,inset 0 2px 2px #ffe7f550;transform:translateX(-50%);transition:left 65ms linear;z-index:3}
+.pinkTypeHammer{position:absolute;bottom:100%;left:calc(50% - 3px);height:24px;width:6px;background:linear-gradient(90deg,#42313f,#e7cade,#392436)}
+.pinkTypeHammer:before{content:"";position:absolute;top:-3px;left:-5px;width:16px;height:7px;background:repeating-linear-gradient(#291625 0 1px,#d3b0ca 1px 2px);border-radius:2px}
+.strike .pinkTypeHammer{transform:translateY(-2px)}
+.pinkTypeLamps{display:flex;gap:4px;position:absolute;left:13px;top:12px}
+.pinkTypeLamps i{width:5px;height:5px;border-radius:50%;background:#593247;box-shadow:inset 0 1px 1px #0007}
+.pinkTypeLamps i:first-child{background:#b7987e}
+.pinkTypeBase{position:absolute;left:0;right:0;top:72%;bottom:0;background:linear-gradient(120deg,#cfacc7,#bb92b5);border-radius:0 0 8% 8%;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.pinkTypeCarriage{transition:none}.strike .pinkTypeHammer{transform:none}}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body,#player{margin:0;width:100%;height:100%;overflow:hidden;background:#120406;color:#fff0dc;font:16px system-ui}div{display:grid;place-items:center}</style></head>
+<body><div id="player">Opening YouTube…</div>
+<script>
+'use strict';
+// This WebView has no native bridge. The activity reads only the playback status.
+let player,ready=false,err=0,blocked=false,started=false,want=true,queuedSeek=null;
+function onYouTubeIframeAPIReady(){
+ player=new YT.Player('player',{
+  videoId:'TRACK_ID',width:'100%',height:'100%',
+  playerVars:{origin:location.origin,playsinline:1,controls:1,rel:0,fs:0},
+  events:{
+   onReady(){ready=true;if(queuedSeek!==null)player.seekTo(queuedSeek,true);if(want)player.playVideo()},
+   onStateChange(e){if(e.data===1){started=true;blocked=false;want=true}else if(e.data===2){want=false}},
+   onAutoplayBlocked(){blocked=true},
+   onError(e){err=e.data||-1}
+  }
+ });
+}
+function control(key,value){
+ if(key==='seek'){queuedSeek=Math.max(0,Number(value)/1000);if(ready)player.seekTo(queuedSeek,true);return}
+ if(key==='speed'){if(ready&&player.getAvailablePlaybackRates().includes(value))player.setPlaybackRate(value);return}
+ want=key==='start'||key==='toggle'&&(!ready||player.getPlayerState()!==1);
+ if(ready){if(want)player.playVideo();else player.pauseVideo()}
+}
+function statusReport(){
+ if(err)return ['error',err];
+ if(!ready)return ['loading'];
+ const state=player.getPlayerState();
+ if(state===0&&started)return ['end'];
+ if(!started&&(blocked||state===5||state===-1))return ['tap'];
+ return ['clock',Math.round(player.getCurrentTime()*1000)||0,Math.round(player.getDuration()*1000)||0,state===1];
+}
+</script>
+<script src="https://www.youtube.com/iframe_api" onerror="err=-1"></script></body></html>
