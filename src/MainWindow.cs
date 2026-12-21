@@ -86,6 +86,8 @@ namespace Sonora
         private Button _ftDownloadBtn;
         private Button _ftNotchBtn;
         private NotchWindow _notchWindow;
+        private Button _ftMiniPlayerBtn;
+        private MiniPlayerWindow _miniPlayerWindow;
         private readonly Dictionary<string, TrackItem> _downloadedMap = new Dictionary<string, TrackItem>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _downloadingIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private List<TrackItem> _offlineDownloads = new List<TrackItem>();
@@ -286,6 +288,7 @@ namespace Sonora
             _audio.StateChanged += OnAudioStateChanged;
             if (_audio.CurrentTrack != null) OnAudioStateChanged();
             _audio.ProgressChanged += OnAudioProgressChanged;
+            _audio.AutoplayNeeded += OnAudioAutoplayNeeded;
             _audio.StatusMessage += delegate(string msg)
             {
                 Dispatcher.BeginInvoke(new Action(delegate { ShowToast(msg); }));
@@ -301,6 +304,11 @@ namespace Sonora
             };
             Closed += delegate
             {
+                if (_miniPlayerWindow != null)
+                {
+                    try { _miniPlayerWindow.Close(); } catch { }
+                    _miniPlayerWindow = null;
+                }
                 if (_notchWindow != null)
                 {
                     try { _notchWindow.Close(); } catch { }
@@ -1449,6 +1457,10 @@ namespace Sonora
                 if (_notchWindow != null) _notchWindow.ToggleExpand();
             };
 
+            _ftMiniPlayerBtn = CreateCircleIconButton(30, "Open Floating Mini Player (Ctrl+M)");
+            _ftMiniPlayerBtn.Margin = new Thickness(0, 0, 4, 0);
+            _ftMiniPlayerBtn.Click += delegate { ToggleMiniPlayer(); };
+
             _ftAmbientBtn = CreateCircleIconButton(30, "Toggle Lumn Ambient Edge Lighting (Right-click to customize)");
             _ftAmbientBtn.Margin = new Thickness(0, 0, 10, 0);
             _ftAmbientBtn.Click += delegate
@@ -1484,6 +1496,7 @@ namespace Sonora
             right.Children.Add(_ftSoundBtn);
             right.Children.Add(_ftDownloadBtn);
             right.Children.Add(_ftNotchBtn);
+            right.Children.Add(_ftMiniPlayerBtn);
             right.Children.Add(_ftAmbientBtn);
             right.Children.Add(_volumeMuteBtn);
             right.Children.Add(_volumeTrackGrid);
@@ -2460,14 +2473,22 @@ namespace Sonora
             ScheduleNextLyrics();
             BetterLyricsService.UpdateDiscordPresenceAsync(track, _audio.IsPlaying, _audio.CurrentPosition, _audio.CurrentDuration, _settings.DiscordRpcEnabled);
             if (_settings.SponsorBlockEnabled) LoadSponsorAsync(track, request);
-            if (track.LyricsSource == "Local LRC" || track.IsDownloaded && track.SyncedLyrics != null) return;
-            var network = BetterLyricsService.FetchSourcesAsync(track, _settings.NetEaseLyricsEnabled, sources =>
-            {
-                Dispatcher.BeginInvoke(new Action(() => PublishLyrics(track, request, sources)));
-            });
+            bool skipLyrics = track.LyricsSource == "Local LRC" || (track.IsDownloaded && track.SyncedLyrics != null);
+            Task watchTask = LoadWatchAsync(track, request);
             try
             {
-                await Task.WhenAll(network, LoadWatchAsync(track, request));
+                if (skipLyrics)
+                {
+                    await watchTask;
+                }
+                else
+                {
+                    var network = BetterLyricsService.FetchSourcesAsync(track, _settings.NetEaseLyricsEnabled, sources =>
+                    {
+                        Dispatcher.BeginInvoke(new Action(() => PublishLyrics(track, request, sources)));
+                    });
+                    await Task.WhenAll(network, watchTask);
+                }
             }
             catch (Exception ex) { Debug.WriteLine("Song loading: " + ex.Message); }
             if (!IsCurrentSong(track, request)) return;
@@ -4558,6 +4579,7 @@ namespace Sonora
             bool curDownloaded = current != null && !string.IsNullOrEmpty(current.VideoId) && _downloadedMap.ContainsKey(current.VideoId);
             SetFooterTabButtonStyle(_ftDownloadBtn, curDownloaded ? "download_done" : "download", curDownloaded);
             SetFooterTabButtonStyle(_ftNotchBtn, "dock_top", _settings.NotchEnabled);
+            SetFooterTabButtonStyle(_ftMiniPlayerBtn, "crop_square", _miniPlayerWindow != null && _miniPlayerWindow.IsVisible);
             SetFooterTabButtonStyle(_ftAmbientBtn, "light_mode", _ambientController != null && _ambientController.IsActive);
 
             // Sync Discord Rich Presence on state changes
@@ -4624,6 +4646,10 @@ namespace Sonora
                 TrackItem ct = _audio.CurrentTrack;
                 _notchWindow.RefreshProgress(pos, dur, ct != null ? ct.SyncedLyrics : null);
             }
+            if (_miniPlayerWindow != null && _miniPlayerWindow.IsVisible)
+            {
+                _miniPlayerWindow.RefreshProgress(pos, dur);
+            }
         }
 
         private void OpenSoundEqWindow()
@@ -4667,8 +4693,79 @@ namespace Sonora
                 }
                 if (_isLyricsCenterOpen) RenderCenterLyricsCanvas();
                 if (_notchWindow != null) _notchWindow.RefreshAudioState();
+                if (_miniPlayerWindow != null && _miniPlayerWindow.IsVisible) _miniPlayerWindow.RefreshState();
                 RefreshTransportBar();
             }));
+        }
+
+        private async void OnAudioAutoplayNeeded(TrackItem finishedTrack)
+        {
+            if (finishedTrack == null || string.IsNullOrEmpty(finishedTrack.VideoId)) return;
+            string region = _settings.RegionCode, lang = _settings.LanguageCode;
+            try
+            {
+                var watch = await Task.Run(() => YtMusicClient.GetWatchPlaylist(finishedTrack.VideoId, finishedTrack.PlaylistId, region, lang));
+                Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    if (_audio.CurrentTrack != null && _audio.CurrentTrack.Id != finishedTrack.Id) return;
+                    if (watch != null && watch.Tracks != null && watch.Tracks.Count > 0)
+                    {
+                        var related = new List<TrackItem>();
+                        for (int i = 0; i < watch.Tracks.Count && i < 15; i++)
+                        {
+                            var item = watch.Tracks[i];
+                            if (item != null && item.VideoId != finishedTrack.VideoId) related.Add(item);
+                        }
+                        if (related.Count > 0)
+                        {
+                            int before = _audio.Queue.Count;
+                            _audio.AppendRelated(related);
+                            if (_audio.Queue.Count > before)
+                            {
+                                _audio.Next();
+                                return;
+                            }
+                        }
+                    }
+                    if (_audio.Queue.Count > 1) _audio.Next();
+                }));
+            }
+            catch
+            {
+                Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    if (_audio.Queue.Count > 1) _audio.Next();
+                }));
+            }
+        }
+
+        private void ToggleMiniPlayer()
+        {
+            if (_miniPlayerWindow == null)
+            {
+                _miniPlayerWindow = new MiniPlayerWindow(_audio, delegate
+                {
+                    if (_miniPlayerWindow != null) _miniPlayerWindow.Hide();
+                    if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+                    Show();
+                    Activate();
+                    RefreshTransportBar();
+                });
+                _miniPlayerWindow.IsVisibleChanged += delegate { RefreshTransportBar(); };
+            }
+            if (_miniPlayerWindow.IsVisible)
+            {
+                _miniPlayerWindow.Hide();
+                if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+                Activate();
+            }
+            else
+            {
+                _miniPlayerWindow.RefreshState();
+                _miniPlayerWindow.Show();
+                WindowState = WindowState.Minimized;
+            }
+            RefreshTransportBar();
         }
 
         private void InitNotchWindow()
@@ -5135,6 +5232,11 @@ namespace Sonora
             else if (e.Key == Key.O && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
             {
                 OpenLocalFilesDialog();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.M && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+            {
+                ToggleMiniPlayer();
                 e.Handled = true;
             }
             else if (e.Key == Key.Right)

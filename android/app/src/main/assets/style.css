@@ -17,7 +17,9 @@ header{padding:8px 16px 4px;flex:none;gap:10px;background:transparent}
 header strong{font:700 22px var(--font);letter-spacing:-0.4px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Main Workspace */
-main{flex:1;min-height:0;overflow:auto;padding:4px 16px 24px;background:radial-gradient(ellipse 115% 280px at 0 0,var(--panel),transparent 72%);overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+main{flex:1;min-height:0;overflow:auto;padding:4px 16px 96px;background:radial-gradient(ellipse 115% 280px at 0 0,var(--panel),transparent 72%);overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+body.hasMini main{padding-bottom:158px}
+body.inPlayer main{padding:0!important;background:var(--bg);overflow-x:hidden;overflow-y:auto}
 main::-webkit-scrollbar{display:none}
 h1,h2,h3,p{margin:0}
 h1{font:700 26px var(--font);letter-spacing:-.5px;margin:10px 0 12px}
@@ -49,6 +51,8 @@ p{padding:8px 0}
 .art{display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),var(--panel));overflow:hidden;position:relative;flex:none;border-radius:8px;width:100%;aspect-ratio:1}
 .art svg{width:42%;height:42%;opacity:.82}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.art img.crop43{transform:scale(1.38)}
+.art img.crop169{transform:scale(1.28)}
 .artist .art,.spin{border-radius:50%}
 .card b,.card small,.meta b,.meta small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;width:100%}
 .card b{margin-top:8px;font-size:13.5px}
@@ -94,42 +98,64 @@ label input{max-width:50%!important}
 article{background:var(--bg);border-radius:24px 24px 0 0;width:min(100%,620px);max-height:85vh;overflow:auto;margin:auto auto 0;padding:14px 20px 28px;border:1px solid var(--soft)}
 article button{display:flex;width:100%;justify-content:flex-start;text-align:left;padding:11px 12px;gap:12px;border-radius:10px}
 article input{display:block;width:100%;margin:10px 0}
-aside{position:fixed;bottom:135px;z-index:30;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font:600 13.5px system-ui;padding:10px 18px;border-radius:999px;width:max-content;max-width:88vw;box-shadow:0 8px 24px #0008}
+aside{position:fixed;bottom:146px;z-index:30;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font:600 13.5px system-ui;padding:10px 18px;border-radius:999px;width:max-content;max-width:88vw;box-shadow:0 8px 24px #0008}
 
-/* Spotify Floating Mini Player & Bottom Nav */
-#mini{position:relative;background:var(--elevated);border:1px solid var(--soft);padding:6px 8px 8px;margin:0 8px 4px;border-radius:12px;flex:none;overflow:hidden;gap:4px;box-shadow:0 6px 20px #0006}
-#mini:after{content:"";position:absolute;bottom:0;left:8px;height:2.5px;border-radius:2px;background:var(--fg);width:calc(var(--bar) - 16px);max-width:calc(100% - 16px)}
-#mini .art{width:44px;height:44px;border-radius:7px}
-#mini .meta{width:0;padding:2px 8px}
-nav{flex:none;padding:4px 4px 8px;gap:0;background:linear-gradient(transparent,var(--bg) 30%);border-top:1px solid var(--soft)}
-nav button{flex:1;flex-direction:column;font:600 10.5px system-ui;color:var(--muted);padding:6px 0;gap:3px;min-height:48px}
-nav .on{color:var(--fg)}
-nav .on svg{transform:scale(1.08)}
+/* Floating Frosted Capsule Mini Player & Bottom Nav (Image 1) */
+#mini{position:fixed;left:12px;right:12px;bottom:82px;z-index:12;background:rgba(24,24,28,0.78);-webkit-backdrop-filter:blur(26px) saturate(1.45);backdrop-filter:blur(26px) saturate(1.45);border:1px solid rgba(255,255,255,0.14);padding:7px 12px 7px 9px;border-radius:999px;overflow:hidden;gap:4px;box-shadow:0 12px 32px rgba(0,0,0,0.52);color:#ffffff}
+#mini:after{content:"";position:absolute;bottom:0;left:22px;height:2px;border-radius:2px;background:rgba(255,255,255,0.85);width:calc(var(--bar) - 44px);max-width:calc(100% - 44px)}
+#mini .art{width:42px;height:42px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,0.35)}
+#mini .meta{width:0;padding:1px 10px}
+#mini .meta b{font:700 14.5px/1.2 system-ui;color:#ffffff}
+#mini .meta small{font:500 12.5px/1.2 system-ui;color:rgba(255,255,255,0.68)}
+#mini .miniCtrl{min-width:40px;min-height:40px;width:40px;height:40px;color:#ffffff;padding:6px}
+#mini .miniCtrl svg{width:20px;height:20px}
 
-/* Spotify Now Playing Screen */
-.player{max-width:540px;margin:auto;padding-bottom:14px}
-.spPlayerTop{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px}
-.spPlayerTop small{font:700 11px system-ui;letter-spacing:1.1px;text-transform:uppercase;color:var(--fg);opacity:.85;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cover{width:min(86vw,38vh,390px);margin:8px auto 18px;box-shadow:0 16px 42px #0008;border-radius:16px}
-.cover .art{border-radius:inherit}
-.player .meta{padding-left:0;width:auto}
-.player .meta b{font:700 22px var(--font)}
-.controls{margin:6px 0 10px}
+nav{position:fixed;left:12px;right:12px;bottom:14px;z-index:11;padding:4px 6px;gap:2px;border-radius:999px;background:rgba(24,24,28,0.82);-webkit-backdrop-filter:blur(26px) saturate(1.45);backdrop-filter:blur(26px) saturate(1.45);border:1px solid rgba(255,255,255,0.12);box-shadow:0 14px 34px rgba(0,0,0,0.55)}
+nav button{flex:1;flex-direction:column;font:600 10.5px system-ui;color:rgba(255,255,255,0.64);padding:6px 4px;gap:3px;min-height:50px;border-radius:999px;transition:background-color .18s ease,color .18s ease}
+nav button svg{width:20px;height:20px}
+nav .on{color:#ffffff;background:rgba(255,255,255,0.13)}
+nav .on svg{transform:scale(1.06)}
+
+/* Full-Bleed Atmospheric Now Playing Screen (Image 2) */
+.player.npPlayer{position:relative;min-height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:0 0 18px;color:#ffffff;overflow:hidden;will-change:transform,opacity}
+.npBackdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#121216}
+.npBlurImg{position:absolute;inset:-18%;width:136%;height:136%;object-fit:cover;filter:blur(46px) saturate(1.25) brightness(0.62);transform:scale(1.08)}
+.npBackdropScrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,12,16,0.18) 0%,rgba(14,14,18,0.52) 48%,rgba(10,10,14,0.82) 100%)}
+.npHeader{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px}
+.npDownBtn,.npTopMore{width:38px;height:38px;min-width:38px;min-height:38px;border-radius:50%;background:rgba(0,0,0,0.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#ffffff}
+.npGrabWrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:0 8px}
+.npGrabber{width:38px;height:4.5px;border-radius:999px;background:rgba(255,255,255,0.72);box-shadow:0 1px 6px rgba(0,0,0,0.35)}
+.npHeader small{font:600 11.5px system-ui;letter-spacing:0.2px;color:rgba(255,255,255,0.92);text-shadow:0 1px 8px rgba(0,0,0,0.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.npHero{position:relative;z-index:2;margin-top:-42px;display:flex;flex-direction:column;align-items:center}
+.npCover{width:100%;max-width:100%;aspect-ratio:1/0.84;margin:0;border-radius:0;box-shadow:none;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,0.85) 76%,transparent 100%);mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,0.85) 76%,transparent 100%)}
+.npCover .art{border-radius:0;width:100%;height:100%;aspect-ratio:auto;background:transparent}
+.npCover .art img{width:100%;height:100%;object-fit:cover;object-position:center}
+.npCover.spin{border-radius:50%;width:min(78vw,320px);aspect-ratio:1;margin:52px auto 14px;-webkit-mask-image:none;mask-image:none;box-shadow:0 16px 42px #0008}
+.npStagePill{position:relative;z-index:4;margin-top:-24px;padding:7px 16px;min-height:34px;border-radius:999px;background:rgba(26,26,32,0.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.18);color:#ffffff;font:600 12.5px system-ui;box-shadow:0 6px 20px rgba(0,0,0,0.35)}
+.npStagePill svg{width:14px;height:14px}
+.npBody{position:relative;z-index:3;padding:8px 20px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.npTitleRow{display:flex;align-items:flex-start;gap:4px;margin-bottom:4px}
+.npTitleRow .meta{padding:2px 0;width:auto}
+.npTitleRow .meta b{font:700 clamp(19px,5.1vw,22px)/1.24 var(--font);color:#ffffff;letter-spacing:-0.3px;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+.npTitleRow .meta small{font:500 15px/1.3 system-ui;color:rgba(255,255,255,0.76);margin-top:3px;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+.npMoreBtn{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;background:rgba(255,255,255,0.14);color:#ffffff}
+.controls{margin:6px 0 8px}
 .controls button{width:17%;min-height:48px}
 .controls svg{width:26px;height:26px}
 .controls .primary{height:60px;width:60px;min-width:60px;border-radius:50%;background:var(--fg);color:var(--bg)}
+.npOldMore{margin:2px 0 4px}
 .active{color:var(--fg);background:var(--soft);border-radius:999px}
 .spDeviceBar{display:flex;align-items:center;justify-content:center;gap:7px;margin:4px auto 2px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);font:600 12px system-ui;color:var(--fg);width:max-content;max-width:90%}
 .spDeviceBar.bt{background:rgba(30,215,96,0.16);border-color:rgba(30,215,96,0.45);color:#b9ffcf}
 .spDeviceDot{width:7px;height:7px;border-radius:50%;background:#1ed760;box-shadow:0 0 8px #1ed760}
-.spLyricsCard{margin-top:14px;border-radius:16px;padding:14px 16px 16px;border:1px solid #ffffff24;box-shadow:0 10px 28px #0005;cursor:pointer}
+.spLyricsCard{margin-top:12px;border-radius:16px;padding:14px 16px 16px;border:1px solid #ffffff24;box-shadow:0 10px 28px #0005;cursor:pointer}
 .spLyricsCardHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:700 13px system-ui;color:#ffffff}
 .spLyricsPill{background:#00000044;color:#fff;border-radius:999px;padding:4px 11px;font:600 11.5px system-ui}
 .spLyricsPreview{font:700 18px/1.35 var(--lyricFont);color:#ffffff;text-shadow:0 2px 10px #0006;min-height:48px}
 .spLyricsPreviewNext{font:600 15px/1.35 var(--lyricFont);color:#ffffffaa;margin-top:4px}
 
 /* WINDOWS-IDENTICAL LYRICS WINDOW */
-body.inLyrics header,body.inLyrics #mini,body.inLyrics nav,body.inPlayer header{display:none!important}
+body.inLyrics header,body.inLyrics #mini,body.inLyrics nav,body.inPlayer header,body.inPlayer nav,body.inPlayer #mini{display:none!important}
 .lyricPage{position:relative;display:flex;flex-direction:column;padding:10px 14px 12px!important;overflow:hidden!important;background:#0a0b10}
 #bgBackdrop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .winLyricsShell{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;min-height:0;gap:8px}
@@ -375,3 +401,140 @@ body.inLyrics header,body.inLyrics #mini,body.inLyrics nav,body.inPlayer header{
 .pinkTypeLamps i:first-child{background:#b7987e}
 .pinkTypeBase{position:absolute;left:0;right:0;top:72%;bottom:0;background:linear-gradient(120deg,#cfacc7,#bb92b5);border-radius:0 0 8% 8%;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.pinkTypeCarriage{transition:none}.strike .pinkTypeHammer{transform:none}}
+
+
+/* =========================================================================
+ * REPLAY STORY (Weekly / Monthly / Yearly Instagram-Story Animated Recap)
+ * ========================================================================= */
+.rsLaunchCard{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#790B13 0%,#3a1324 52%,#1d172c 100%);border:1px solid rgba(255,255,255,0.22);box-shadow:0 12px 28px rgba(0,0,0,0.45);text-align:left;color:#fff}
+.rsLaunchText{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rsLaunchPill{display:inline-block;width:max-content;font:700 10px system-ui;letter-spacing:1px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff0dc;margin-bottom:2px}
+.rsLaunchText b{font:700 17px/1.2 var(--font);color:#fff}
+.rsLaunchText small{font:500 12px system-ui;color:rgba(255,240,220,0.78)}
+.rsLaunchCovers{display:flex;align-items:center;flex:none}
+.rsLaunchCovers .art{width:42px;height:42px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.35);margin-left:-14px;box-shadow:0 4px 12px rgba(0,0,0,0.45)}
+.rsLaunchCovers .art:first-child{margin-left:0;transform:rotate(-6deg)}
+.rsLaunchCovers .art:nth-child(2){transform:translateY(-3px)}
+.rsLaunchCovers .art:nth-child(3){transform:rotate(6deg)}
+
+.rsOverlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));color:#fff;transition:background .45s ease;overflow:hidden;user-select:none}
+.rsProgRow{display:flex;gap:4px;flex:none;margin-bottom:10px}
+.rsProgSeg{flex:1;height:3px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden}
+.rsProgSeg i{display:block;height:100%;width:0%;background:#ffffff;border-radius:999px}
+
+.rsTopBar{display:flex;align-items:center;gap:8px;flex:none}
+.rsBrand{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:4px}
+.rsTag{font:700 13.5px system-ui;color:rgba(255,255,255,0.92)}
+.rsBrand b{font:700 13.5px system-ui;color:#fff;opacity:.92}
+.rsIconBtn{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:50%;background:rgba(255,255,255,0.12);color:#fff;font-size:21px;line-height:1}
+.rsIconBtn svg{width:18px;height:18px}
+
+.rsPeriodTabs{display:flex;gap:6px;flex:none;margin:8px 0 4px}
+.rsPeriodTab{min-height:28px;padding:0 12px;border-radius:999px;font:600 12px system-ui;background:rgba(255,255,255,0.10);color:rgba(255,255,255,0.75);border:1px solid rgba(255,255,255,0.12)}
+.rsPeriodTab.on{background:#ffffff;color:#120406;font-weight:700;border-color:#ffffff}
+
+.rsStage{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:10px 4px}
+.rsSlideBody{flex:1;display:flex;flex-direction:column;justify-content:space-between;animation:rsSlideIn .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes rsSlideIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+
+.rsH1{font:800 clamp(24px,6.8vw,32px)/1.14 system-ui;letter-spacing:-.6px;color:#fff;margin:4px 0 12px;animation:rsRise .45s ease both}
+@keyframes rsRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rsFoot{font:600 15.5px/1.35 system-ui;color:rgba(255,255,255,0.82);margin:0;animation:rsRise .55s .12s ease both}
+
+/* Slide 1: Mosaic Intro */
+.rsMosaicWrap{position:relative;flex:1;display:grid;place-items:center;margin:10px -16px;overflow:hidden}
+.rsMosaicGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:120%;transform:rotate(-11deg) scale(1.06);opacity:.78;animation:rsMosaicFloat 9s ease-in-out infinite alternate}
+@keyframes rsMosaicFloat{from{transform:rotate(-11deg) translateY(-6px) scale(1.06)}to{transform:rotate(-9deg) translateY(8px) scale(1.08)}}
+.rsMosaicTile{aspect-ratio:1;border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.10);box-shadow:0 10px 24px rgba(0,0,0,0.45)}
+.rsMosaicTile img{width:100%;height:100%;object-fit:cover;display:block}
+.rsGiantYear{position:relative;z-index:2;font:900 clamp(68px,20vw,96px)/1 system-ui;letter-spacing:-3px;color:#ffffff;text-shadow:0 10px 36px rgba(0,0,0,0.65);animation:rsPop .55s cubic-bezier(.18,1.25,.4,1) both}
+@keyframes rsPop{from{opacity:0;transform:scale(.76)}to{opacity:1;transform:scale(1)}}
+
+/* Confetti Dots */
+.rsConfetti{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.rsConfetti i{position:absolute;width:8px;height:8px;border-radius:2px;background:#fff0dc;opacity:.85;animation:rsDrift 4.2s linear infinite}
+.rsConfetti i:nth-child(odd){background:#76d6ff;border-radius:50%}
+.rsConfetti i:nth-child(3n){background:#ff7aa8;width:6px;height:10px}
+.rsConfetti i:nth-child(1){left:15%;top:18%;animation-delay:0s}.rsConfetti i:nth-child(2){left:82%;top:22%;animation-delay:.4s}
+.rsConfetti i:nth-child(3){left:28%;top:72%;animation-delay:.8s}.rsConfetti i:nth-child(4){left:66%;top:64%;animation-delay:1.1s}
+.rsConfetti i:nth-child(5){left:48%;top:14%;animation-delay:.2s}.rsConfetti i:nth-child(6){left:74%;top:80%;animation-delay:1.4s}
+.rsConfetti i:nth-child(7){left:20%;top:44%;animation-delay:.6s}.rsConfetti i:nth-child(8){left:86%;top:50%;animation-delay:.9s}
+.rsConfetti i:nth-child(9){left:54%;top:84%;animation-delay:.3s}.rsConfetti i:nth-child(10){left:38%;top:32%;animation-delay:1.2s}
+@keyframes rsDrift{0%{transform:translateY(-14px) rotate(0deg);opacity:0}20%{opacity:.9}80%{opacity:.8}100%{transform:translateY(34px) rotate(200deg);opacity:0}}
+
+/* Slide 2 & 4 & 6: Orbit Rings & Spotlights */
+.rsOrbCenter,.rsSpotlight{position:relative;flex:1;display:grid;place-items:center;min-height:220px}
+.rsOrbitArc{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,0.22);border-top-color:rgba(255,255,255,0.75);border-right-color:transparent;animation:spin 9s linear infinite}
+.rsOrbitArc.r1{width:236px;height:236px}
+.rsOrbitArc.r2{width:296px;height:296px;animation-direction:reverse;animation-duration:13s;border-top-color:rgba(255,255,255,0.45)}
+.rsBigMetric{position:relative;z-index:2;text-align:center}
+.rsCountNum{display:block;font:900 clamp(64px,18vw,88px)/1 system-ui;letter-spacing:-2px;color:#fff}
+.rsMetricLabel{display:block;font:800 28px system-ui;color:#d6b87b;margin-top:4px}
+
+.rsAvatar{width:186px;height:186px;border-radius:50%;box-shadow:0 16px 42px rgba(0,0,0,0.5);animation:rsPop .5s ease both;z-index:2}
+.rsSquareHero{width:200px;height:200px;border-radius:14px;box-shadow:0 18px 46px rgba(0,0,0,0.55);animation:rsPop .5s ease both;z-index:2}
+.rsRevealMeta{z-index:2;padding-bottom:8px;animation:rsRise .55s .1s ease both}
+.rsRevealTitle{display:block;font:800 28px/1.15 system-ui;color:#fff}
+.rsRevealArtist{display:block;font:700 20px system-ui;color:#d79bff;margin-top:2px}
+.rsRevealSub{display:block;font:600 14.5px system-ui;color:rgba(255,255,255,0.78);margin-top:6px}
+
+/* Slide 3: Explored Numbers */
+.rsExploreStack{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.rsBigRow{display:flex;align-items:baseline;gap:14px;animation:rsRise .45s ease both}
+.rsBigRow b{font:900 clamp(54px,15vw,74px)/1 system-ui;color:#fff;min-width:92px}
+.rsBigRow.gold b{color:#d6b87b}
+.rsBigRow span{font:800 24px system-ui;color:rgba(255,255,255,0.92)}
+
+/* Slides 5, 7, 8: Ranked Lists */
+.rsRankList{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.rsRankRow{display:flex;align-items:center;gap:14px;animation:rsRise .42s ease both}
+.rsRankNo{width:24px;font:900 26px system-ui;color:rgba(255,255,255,0.68);text-align:center;flex:none}
+.rsRankNo.hl{color:#ba8cff}.rsRankNo.pink{color:#ff548c}
+.rsCircleThumb{width:62px;height:62px;border-radius:50%;flex:none}
+.rsSqThumb{width:58px;height:58px;border-radius:8px;flex:none}
+.rsRankName{font:800 20px system-ui;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsRankTxt{min-width:0;flex:1}
+.rsRankTxt b{display:block;font:700 17px/1.25 system-ui;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsRankTxt small{display:block;font:500 13.5px system-ui;color:rgba(255,255,255,0.7);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Slide 9: Heatmap */
+.rsBigDate{font:900 clamp(36px,10vw,48px)/1.08 system-ui;color:#c596ff;margin:0 0 12px;animation:rsPop .45s ease both}
+.rsHeatGrid{display:flex;flex-direction:column;gap:5px;margin:6px 0 12px}
+.rsHeatRow{display:flex;align-items:center;gap:8px}
+.rsHeatLbl{width:14px;font:700 10.5px system-ui;color:rgba(255,255,255,0.72);flex:none}
+.rsHeatCells{flex:1;display:grid;grid-template-columns:repeat(31,1fr);gap:2px}
+.rsHeatCell{aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,0.09);display:block}
+.rsHeatCell.mid{background:#9b5cf6}
+.rsHeatCell.hi{background:#c596ff}
+.rsHeatCell.peak{background:#ffffff;box-shadow:0 0 10px #ffffff;transform:scale(1.2)}
+
+/* Slide 10: Sounds */
+.rsSoundStack{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.rsSoundRow{display:flex;align-items:baseline;gap:12px;animation:rsRise .45s ease both}
+.rsSoundRow span{font:800 18px system-ui;color:#bad06c;width:18px}
+.rsSoundRow b{font:900 clamp(32px,9vw,46px)/1.06 system-ui;color:#fff}
+.rsSoundRow.top b{color:#d3ea7a}
+
+/* Slide 11: Timeline Rail */
+.rsTimelineRail{flex:1;display:flex;align-items:center;gap:14px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.rsTimelineRail::-webkit-scrollbar{display:none}
+.rsTimeCard{flex:none;width:168px;display:flex;flex-direction:column;gap:8px;animation:rsRise .45s ease both}
+.rsTimeLbl{font:800 20px system-ui;color:#f09aa0;letter-spacing:.5px}
+.rsTimeArt{width:168px;height:168px;border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,0.45)}
+.rsTimeSong{font:700 14.5px system-ui;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Slide 12: Summary Card */
+.rsSummary{justify-content:space-evenly}
+.rsSumHead{display:flex;align-items:center;gap:14px;animation:rsRise .4s ease both}
+.rsSumAvatar{width:84px;height:84px;border-radius:50%;flex:none;box-shadow:0 10px 26px rgba(0,0,0,0.45)}
+.rsSumTitle{font:900 32px/1.08 system-ui;color:#fff}
+.rsSumCols{display:grid;grid-template-columns:1fr 1fr;gap:14px;animation:rsRise .5s .08s ease both}
+.rsSumSub{display:block;font:600 12px system-ui;color:rgba(255,255,255,0.65);margin-bottom:8px}
+.rsSumItem{display:flex;align-items:center;gap:6px;margin-bottom:7px;font:700 13px/1.25 system-ui}
+.rsSumItem .n{font-style:normal;color:#7ca8ff;width:12px;flex:none}
+.rsSumItem b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsSumFoot{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);animation:rsRise .55s .15s ease both}
+.rsSumFoot small{display:block;font:600 12px system-ui;color:rgba(255,255,255,0.68)}
+.rsSumFoot b{display:block;font:900 22px system-ui;color:#fff;margin-top:2px}
+
+.rsShareBtn{position:absolute;right:18px;bottom:22px;z-index:5;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;background:rgba(255,255,255,0.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,0.4)}

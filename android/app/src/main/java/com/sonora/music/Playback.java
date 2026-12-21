@@ -451,6 +451,22 @@ public final class Playback extends Service {
     private final Runnable timer=()->{command("pause","");emit("sleep");};
     private void emit(String key,Object... values){if(ui!=null)ui.send(key,values);}
 
+    private boolean foregroundStarted;
+    private final Runnable notifAnimTick=new Runnable(){
+        public void run(){
+            if(closing||track==null)return;
+            boolean playing=ready&&(webMode?webPlaying:(player!=null&&player.isPlaying()));
+            if(!playing)return;
+            PowerManager pm=(PowerManager)getSystemService(POWER_SERVICE);
+            if(pm==null||pm.isInteractive()){
+                postNotificationOnly(playing,false);
+                handler.postDelayed(this,1000);
+            }else{
+                handler.postDelayed(this,2500);
+            }
+        }
+    };
+
     private final Runnable clock=new Runnable(){
         public void run(){
             if(!ready||player==null)return;
@@ -473,7 +489,7 @@ public final class Playback extends Service {
             if(Math.abs(ms-lastNativeUiMs)>=2000){
                 lastNativeUiMs=ms;update();return;
             }
-            if(player.isPlaying())handler.postDelayed(this,250);
+            if(player.isPlaying())handler.postDelayed(this,120);
         }
     };
 
@@ -603,23 +619,102 @@ public final class Playback extends Service {
         }
     }
 
+    private static String upgradeCoverUrl(String url){
+        if(url==null)return "";
+        if(url.contains("googleusercontent.com")||url.contains("ggpht.com")){
+            if(url.matches(".*=[sw]\\d+.*"))return url.replaceAll("=[sw]\\d+[^/?#]*","=w600-h600-l90-rj");
+            return url+(url.contains("=")? "-":"=")+"w600-h600-l90-rj";
+        }
+        return url;
+    }
+
+    private static Bitmap downloadCoverBitmap(String rawUrl){
+        String[] candidates;
+        if(rawUrl.contains("i.ytimg.com/vi/")){
+            String maxUrl=rawUrl.replaceAll("/(default|mqdefault|hqdefault|sddefault)(\\.jpg(?:\\?.*)?)","/maxresdefault$2");
+            String sdUrl=rawUrl.replaceAll("/(default|mqdefault|hqdefault|maxresdefault)(\\.jpg(?:\\?.*)?)","/sddefault$2");
+            String hqUrl=rawUrl.replaceAll("/(default|mqdefault|sddefault|maxresdefault)(\\.jpg(?:\\?.*)?)","/hqdefault$2");
+            candidates=new String[]{maxUrl,sdUrl,hqUrl,rawUrl};
+        }else{
+            candidates=new String[]{upgradeCoverUrl(rawUrl)};
+        }
+        for(String candidate:candidates){
+            HttpURLConnection c=null;
+            try{
+                c=(HttpURLConnection)new URL(candidate).openConnection();
+                c.setConnectTimeout(5000);c.setReadTimeout(6000);c.setRequestProperty("User-Agent",MainActivity.WEB);
+                if(c.getResponseCode()==200){
+                    Bitmap bmp=BitmapFactory.decodeStream(c.getInputStream());
+                    if(bmp!=null&&bmp.getWidth()>0&&bmp.getHeight()>0){
+                        if(candidate.contains("i.ytimg.com")&&Math.abs((bmp.getWidth()/(float)bmp.getHeight())-(4f/3f))<0.12f){
+                            int cropH=Math.round(bmp.getWidth()*9f/16f);
+                            int top=Math.max(0,(bmp.getHeight()-cropH)/2);
+                            Bitmap cropped=Bitmap.createBitmap(bmp,0,top,bmp.getWidth(),Math.min(cropH,bmp.getHeight()-top));
+                            if(cropped!=bmp)bmp.recycle();
+                            bmp=cropped;
+                        }
+                        if(bmp.getWidth()!=bmp.getHeight()){
+                            int side=Math.min(bmp.getWidth(),bmp.getHeight());
+                            int x=(bmp.getWidth()-side)/2,y=(bmp.getHeight()-side)/2;
+                            Bitmap sq=Bitmap.createBitmap(bmp,x,y,side,side);
+                            if(sq!=bmp)bmp.recycle();
+                            bmp=sq;
+                        }
+                        return bmp.getWidth()>480||bmp.getHeight()>480?Bitmap.createScaledBitmap(bmp,480,480,true):bmp;
+                    }
+                }
+            }catch(Exception ignored){}
+            finally{if(c!=null)c.disconnect();}
+        }
+        return null;
+    }
+
     private void fetchCoverAsync(String id,String coverUrl){
         if(coverUrl==null||!coverUrl.startsWith("https://")){coverArt=null;coverTrackId=id;return;}
         if(id.equals(coverTrackId)&&coverArt!=null)return;
         coverArt=null;coverTrackId=id;
         artPool.execute(()->{
-            try{
-                HttpURLConnection c=(HttpURLConnection)new URL(coverUrl).openConnection();
-                c.setConnectTimeout(5000);c.setReadTimeout(6000);c.setRequestProperty("User-Agent",MainActivity.WEB);
-                if(c.getResponseCode()==200){
-                    Bitmap bmp=BitmapFactory.decodeStream(c.getInputStream());
-                    if(bmp!=null){final Bitmap thumb=bmp.getWidth()>320||bmp.getHeight()>320?Bitmap.createScaledBitmap(bmp,320,320,true):bmp;handler.post(()->{
-                        if(!closing&&track!=null&&id.equals(track.optString("id"))){coverArt=thumb;coverTrackId=id;update();}
-                    });}
-                }
-                c.disconnect();
-            }catch(Exception ignored){}
+            Bitmap thumb=downloadCoverBitmap(coverUrl);
+            if(thumb!=null){
+                handler.post(()->{
+                    if(!closing&&track!=null&&id.equals(track.optString("id"))){coverArt=thumb;coverTrackId=id;update();}
+                });
+            }
         });
+    }
+
+    private void postNotificationOnly(boolean playing,boolean promoteForeground){
+        if(closing||track==null)return;
+        int curPos=ready?(webMode?webPosMs:(player!=null?player.getCurrentPosition():0)):(pendingSeek>0?pendingSeek:0);
+        int curDur=ready?(webMode?webDurMs:(player!=null?player.getDuration():-1)):-1;
+        String title=track.optString("title"),artist=track.optString("artist");
+        Intent openUi=new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,"music"):new Notification.Builder(this);
+        if(Build.VERSION.SDK_INT>=26)b.setColorized(true);
+        b.setContentTitle(title)
+            .setContentText(artist)
+            .setSmallIcon(R.drawable.notification_music)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setColor(NotificationLook.accent(coverArt))
+            .setOngoing(playing)
+            .setDeleteIntent(action("dismiss"))
+            .setShowWhen(false)
+            .setContentIntent(PendingIntent.getActivity(this,0,openUi,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT))
+            .setStyle(new Notification.DecoratedCustomViewStyle())
+            .setOnlyAlertOnce(true);
+        b.setCustomContentView(NotificationLook.compact(this,coverArt,title,artist,playing,action("toggle"),action("next")));
+        b.setCustomBigContentView(NotificationLook.expanded(this,coverArt,title,artist,deviceName,playing,curPos,curDur,
+            action("previous"),action("toggle"),action("next"),action("stop")));
+        session.setSessionActivity(PendingIntent.getActivity(this,0,openUi,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
+        Notification notif=b.build();
+        if(promoteForeground||!foregroundStarted){
+            foregroundStarted=true;
+            if(Build.VERSION.SDK_INT>=29)startForeground(10,notif,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            else startForeground(10,notif);
+        }else{
+            NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
+            if(nm!=null)nm.notify(10,notif);
+        }
     }
 
     void update(){
@@ -642,30 +737,9 @@ public final class Playback extends Service {
         session.setPlaybackState(new PlaybackState.Builder()
             .setActions(PlaybackState.ACTION_PLAY_PAUSE|PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PAUSE|PlaybackState.ACTION_SKIP_TO_NEXT|PlaybackState.ACTION_SKIP_TO_PREVIOUS|PlaybackState.ACTION_SEEK_TO|PlaybackState.ACTION_STOP)
             .setState(!ready&&wanted?PlaybackState.STATE_BUFFERING:playing?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED,curPos,playing?(float)options.optDouble("speed",1):0).build());
-        Intent openUi=new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,"music"):new Notification.Builder(this);
-        if(Build.VERSION.SDK_INT>=26)b.setColorized(true);
-        b.setContentTitle(title)
-            .setContentText(artist)
-            .setSmallIcon(R.drawable.notification_music)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setColor(NotificationLook.accent(coverArt))
-            .setOngoing(playing)
-            .setDeleteIntent(action("dismiss"))
-            .setShowWhen(false)
-            .setContentIntent(PendingIntent.getActivity(this,0,openUi,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT))
-            .setStyle(new Notification.DecoratedCustomViewStyle())
-            .setOnlyAlertOnce(true);
-        {
-            b.setCustomContentView(NotificationLook.compact(this,coverArt,title,artist,playing,action("toggle"),action("next")));
-            b.setCustomBigContentView(NotificationLook.expanded(this,coverArt,title,artist,deviceName,playing,curPos,curDur,
-                action("previous"),action("toggle"),action("next"),action("stop")));
-        }
-        session.setSessionActivity(PendingIntent.getActivity(this,0,openUi,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
-        Notification notif=b.build();
-        if(Build.VERSION.SDK_INT>=29)startForeground(10,notif,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        else startForeground(10,notif);
-        handler.removeCallbacks(clock);if(ready&&!webMode)handler.postDelayed(clock,250);
+        postNotificationOnly(playing,true);
+        handler.removeCallbacks(clock);if(ready&&!webMode)handler.postDelayed(clock,120);
+        handler.removeCallbacks(notifAnimTick);if(playing)handler.postDelayed(notifAnimTick,1000);
     }
 
     private static final String WEB_ENGINE_JS=
@@ -746,7 +820,7 @@ public final class Playback extends Service {
         "    if(!ad&&window.__sonoraWasReady&&(!v.duration||v.error)){if(!window.__sonoraErrLogged){window.__sonoraErrLogged=true;var msg=(document.querySelector('#reason,.ytp-error-content-wrap-reason,ytmusic-you-there-renderer')||{}).innerText||'';if(msg&&!v.duration&&window.SonoraWebEngine)SonoraWebEngine.playerError(window.__sonoraPage,id);console.log('SONORA_DIAG err='+(v.error?v.error.code:0)+' st='+(mp&&mp.getPlayerState?mp.getPlayerState():-9)+' rs='+v.readyState+' ns='+v.networkState+' msg='+msg.slice(0,80));}}" +
         "    if(!ad&&v.duration>0&&!v.error){window.__sonoraWasReady=true;window.__sonoraErrLogged=false;}" +
         "    if(window.SonoraWebEngine&&window.__sonoraTrackId)SonoraWebEngine.report(window.__sonoraPage,window.__sonoraTrackId,isNaN(v.currentTime)?0:Math.round(v.currentTime*1000),isNaN(v.duration)?0:Math.round(v.duration*1000),!!v.paused,!!ended,!!ad,!!v.seeking,v.readyState,ahead,v.error?v.error.code:0);" +
-        "  },220);" +
+        "  },130);" +
         "})();";
 
     void attachToHost(android.view.ViewGroup host){
@@ -954,9 +1028,16 @@ public final class Playback extends Service {
         return webTrackId.equals(android.net.Uri.parse(url).getQueryParameter("v"));
     }
 
+    private boolean warmedPage;
     void warmIfIdle(){
-        // Initialize Chromium without starting a competing homepage navigation.
-        if(!closing&&track==null&&!webMode)ensureWebEngine();
+        // Initialize Chromium and warm music.youtube.com origin once so first stream starts faster.
+        if(!closing&&track==null&&!webMode){
+            ensureWebEngine();
+            if(!warmedPage&&webEngine!=null){
+                warmedPage=true;
+                webEngine.loadUrl("https://music.youtube.com/");
+            }
+        }
     }
 
     private void injectWebBridge(){
@@ -1189,7 +1270,7 @@ public final class Playback extends Service {
                     if(resolveFuture!=null)resolveFuture.cancel(true);
                     if(player!=null){player.release();player=null;}
                     fallbackToWebEngine(key,warm);
-                },3500);
+                },1900);
             }
             resolveFuture=ioPool.submit(()->{
                 try{
@@ -1413,7 +1494,7 @@ public final class Playback extends Service {
         playTicket++;nextResolveTicket++;
         if(resolveFuture!=null){resolveFuture.cancel(true);resolveFuture=null;}
         generation++;pageSerial++;deferredForCall=false;handler.removeCallbacks(watchdog);
-        handler.removeCallbacks(clock);ready=false;start=end=-1;pendingSeek=-1;skip=new JSONArray();
+        handler.removeCallbacks(clock);handler.removeCallbacks(notifAnimTick);ready=false;start=end=-1;pendingSeek=-1;skip=new JSONArray();
         lastAdPos=-1;
         if(webMode&&webEngine!=null){webTrackId="";webPlaying=false;webMode=false;if(!warm){webEngine.loadUrl("about:blank");}}
         if(eq!=null){eq.release();eq=null;}
@@ -1431,6 +1512,7 @@ public final class Playback extends Service {
             session.setActive(false);
         }
         sound.abandonAudioFocus(focus);
+        foregroundStarted=false;
         stopForeground(true);
         NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
         if(nm!=null)nm.cancel(10);

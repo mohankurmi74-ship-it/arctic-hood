@@ -50,6 +50,7 @@ namespace Sonora
         public event Action StateChanged;
         public event Action<TimeSpan, TimeSpan> ProgressChanged;
         public event Action<string> StatusMessage;
+        public event Action<TrackItem> AutoplayNeeded;
 
         public AudioEngine(List<TrackItem> initialTracks)
         {
@@ -744,8 +745,22 @@ namespace Sonora
             }
 
             int idx = IndexOfCurrent();
-            if (_repeatMode == RepeatMode.Off && !_isShuffle && idx >= Sequence.Count - 1)
+            if (Sequence.Count <= 1)
             {
+                Action<TrackItem> needMore = AutoplayNeeded;
+                if (needMore != null && _currentTrack != null && !string.IsNullOrEmpty(_currentTrack.VideoId))
+                {
+                    needMore(_currentTrack);
+                    return;
+                }
+                if (_repeatMode == RepeatMode.All && Sequence.Count == 1)
+                {
+                    Seek(TimeSpan.Zero);
+                    if (_ytPlayer.IsActive) _ytPlayer.Play();
+                    else if (native != null) native.Play();
+                    else if (_isMediaLoaded) _player.Play();
+                    return;
+                }
                 _isPlaying = false;
                 if (_ytPlayer.IsActive) _ytPlayer.Pause();
                 if (native != null) { native.Pause(); paused = true; }
@@ -753,6 +768,16 @@ namespace Sonora
                 Seek(TimeSpan.Zero);
                 RaiseStateChanged();
                 return;
+            }
+
+            if (_repeatMode == RepeatMode.Off && !_isShuffle && idx >= Sequence.Count - 1)
+            {
+                Action<TrackItem> needMore = AutoplayNeeded;
+                if (needMore != null && _currentTrack != null && !string.IsNullOrEmpty(_currentTrack.VideoId))
+                {
+                    needMore(_currentTrack);
+                    return;
+                }
             }
 
             Next();

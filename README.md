@@ -7,11 +7,20 @@
   </p>
   <p>
     <a href="https://github.com/mohankurmi74-ship-it/arctic-hood/releases/latest"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-790B13?style=for-the-badge&logo=windows" alt="Windows 10/11 x64" /></a>
-    <a href="https://github.com/mohankurmi74-ship-it/arctic-hood/releases/latest"><img src="https://img.shields.io/badge/Android-7.0%2B%20(v2.6.2)-790B13?style=for-the-badge&logo=android" alt="Android 7.0+ v2.6.2" /></a>
+    <a href="https://github.com/mohankurmi74-ship-it/arctic-hood/releases/latest"><img src="https://img.shields.io/badge/Android-7.0%2B%20(v2.7.0)-790B13?style=for-the-badge&logo=android" alt="Android 7.0+ v2.7.0" /></a>
     <img src="https://img.shields.io/badge/Lyric%20Styles-27-1f1f24?style=for-the-badge" alt="27 Lyric Styles" />
     <img src="https://img.shields.io/badge/Themes-31-1f1f24?style=for-the-badge" alt="31 Themes" />
   </p>
 </div>
+
+---
+
+## What's New in v2.7.0
+
+- **Animated Replay Stories (Weekly / Monthly / Yearly)**: Instagram-Story-style interactive Replay on Android featuring a cover-art mosaic intro, orbit-ring top artist & song reveals, top 5 artists/songs/albums, 12x31 listening heatmap grid, top sounds/genres, timeline breakdown, summary poster, tap/hold/swipe gestures, and soundtrack toggle.
+- **Redesigned Mini Player & Full-Screen Now Playing**: Floating pill mini player on Android, full edge-to-edge blurred artwork hero, swipe-down gesture to collapse back to mini player, full song title display, and an animated lock-screen/notification player.
+- **Windows Floating Mini Player & Auto-Advance**: Added a dedicated floating `MiniPlayerWindow` for Windows and fixed automatic queue advance when a track ends.
+- **Spotify Login Fix & Faster Streaming + Lyric Sync**: Fixed the Android Spotify WebView login hang (`sp_dc` cookie + session token harvesting), pre-warmed online playback for faster track startup, parallelized multi-provider lyric fetching, and tightened playback clock polling for smoother lyric synchronization.
 
 ---
 
@@ -22,7 +31,7 @@ Get the latest pre-built releases for both **Windows** and **Android** from the 
 | Platform | File | Version / Format | Size | Requirements | Direct Download |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Windows** | `Arctic-hood-Windows.zip` | Portable x64 ZIP (`Arctic hood.exe`) | 77.3 MB | Windows 10 / 11 (64-bit) | [**Download for Windows**](https://github.com/mohankurmi74-ship-it/arctic-hood/releases/latest/download/Arctic-hood-Windows.zip) |
-| **Android** | `Arctic-hood.apk` | v2.6.2 (`versionCode 13`) APK | 19.7 MB | Android 7.0+ (API 24+) | [**Download for Android**](https://github.com/mohankurmi74-ship-it/arctic-hood/releases/latest/download/Arctic-hood.apk) |
+| **Android** | `Arctic-hood.apk` | v2.7.0 (`versionCode 14`) APK | 19.7 MB | Android 7.0+ (API 24+) | [**Download for Android**](https://github.com/mohankurmi74-ship-it/arctic-hood/releases/latest/download/Arctic-hood.apk) |
 
 > [!NOTE]
 > The Android package ID is `com.sonora.music`, signed with the project key so new builds install cleanly over previous versions while keeping your local library and settings.
@@ -46,7 +55,7 @@ Get the latest pre-built releases for both **Windows** and **Android** from the 
 
 ### Android (APK)
 
-1. **Download** [`Arctic-hood.apk`](https://github.com/mohankurmi74-ship-it/arctic-hood/releases/latest/download/Arctic-hood.apk) (v2.6.2) directly on your Android device.
+1. **Download** [`Arctic-hood.apk`](https://github.com/mohankurmi74-ship-it/arctic-hood/releases/latest/download/Arctic-hood.apk) (v2.7.0) directly on your Android device.
 2. **Open the APK** from your browser's download notification or your **Files** app.
 3. **Allow unknown apps** when Android prompts: tap **Settings** → enable **Allow from this source** for your browser or file manager, then go back.
 4. **Tap Install**, then open **Arctic hood** from your app drawer.

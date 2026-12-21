@@ -224,9 +224,15 @@ final class YouTubeStreamResolver {
         Candidate best = pickCandidate(candidates, maxKbps, preferM4a);
         List<Candidate> ordered = new ArrayList<>();
         if (best != null) ordered.add(best);
-        for (Candidate c : candidates) if (c != best && !ordered.contains(c)) ordered.add(c);
+        for (Candidate c : candidates) {
+            if (c != best && !ordered.contains(c)) {
+                ordered.add(c);
+                if (ordered.size() >= 2) break;
+            }
+        }
 
         for (Candidate cand : ordered) {
+            if (Thread.currentThread().isInterrupted()) throw new IOException("Cancelled");
             List<String> urlsToTry = new ArrayList<>();
             if (pot != null) {
                 if (pot.streamingPoToken != null && !pot.streamingPoToken.isEmpty()) {

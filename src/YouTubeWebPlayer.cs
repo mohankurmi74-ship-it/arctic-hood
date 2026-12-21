@@ -191,9 +191,22 @@ namespace Sonora
                     "      if (!window.__sonoraDesiredPaused && v.paused && !v.ended && v.readyState >= 1) { try { v.play().catch(function(){}); } catch(e){} if (mp && mp.playVideo) { try { mp.playVideo(); } catch(e){} } }" +
                     "      if (window.__sonoraDesiredPaused && !v.paused) { try { v.pause(); } catch(e){} }" +
                     "    }" +
-                    "    var ended = (!ad && v.ended && v.duration > 5);" +
+                    "    if (!ad && v.addEventListener && !v.__sonoraEndHook) {" +
+                    "      v.__sonoraEndHook = true;" +
+                    "      v.addEventListener('ended', function() {" +
+                    "        if (document.querySelector('.ad-showing, .ad-interrupting')) return;" +
+                    "        var d = (isFinite(v.duration) && v.duration > 5) ? v.duration : 0;" +
+                    "        if (d > 5 && !window.__sonoraEndedSent) {" +
+                    "          window.__sonoraEndedSent = true;" +
+                    "          window.chrome.webview.postMessage(JSON.stringify({ pos: d, dur: d, paused: true, ended: true, ad: false }));" +
+                    "        }" +
+                    "      });" +
+                    "    }" +
+                    "    var mpEnded = (!ad && mp && mp.getPlayerState && mp.getPlayerState() === 0 && v.duration > 5);" +
+                    "    var nearEndPaused = (!ad && !window.__sonoraDesiredPaused && v.paused && isFinite(v.duration) && v.duration > 5 && v.currentTime >= v.duration - 0.65);" +
+                    "    var ended = (!ad && v.duration > 5 && (v.ended || mpEnded || nearEndPaused));" +
                     "    if (ended && !window.__sonoraEndedSent) { window.__sonoraEndedSent = true; }" +
-                    "    else if (!v.ended) { window.__sonoraEndedSent = false; }" +
+                    "    else if (!v.ended && !mpEnded && !nearEndPaused) { window.__sonoraEndedSent = false; }" +
                     "    window.chrome.webview.postMessage(JSON.stringify({" +
                     "      pos: isNaN(v.currentTime) ? 0 : v.currentTime," +
                     "      dur: isNaN(v.duration) ? 0 : v.duration," +
@@ -400,12 +413,19 @@ namespace Sonora
                     if (dur <= 0 && _durationSec > 0) return;
                     if (_seekTarget < 0 && !ended && pos + 2.5 < _positionSec)
                     {
-                        if (++_resetAttempts > 2) { Pause(); return; }
-                        _seekTarget = _positionSec;
-                        _seekIssued = DateTime.UtcNow;
-                        RunJs(string.Format(CultureInfo.InvariantCulture,
-                            "if(window.__sonoraCmd) window.__sonoraCmd('seek', {0:0.###});", _seekTarget));
-                        return;
+                        if (!_userPaused && _durationSec > 5 && _positionSec >= _durationSec - 2.5 && pos < 2.0)
+                        {
+                            ended = true;
+                        }
+                        else
+                        {
+                            if (++_resetAttempts > 2) { Pause(); return; }
+                            _seekTarget = _positionSec;
+                            _seekIssued = DateTime.UtcNow;
+                            RunJs(string.Format(CultureInfo.InvariantCulture,
+                                "if(window.__sonoraCmd) window.__sonoraCmd('seek', {0:0.###});", _seekTarget));
+                            return;
+                        }
                     }
                     if (_seekTarget >= 0)
                     {

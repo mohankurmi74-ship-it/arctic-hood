@@ -13,7 +13,7 @@ if (Get-Command node -ErrorAction SilentlyContinue) { node export-themes.cjs }
 elseif (!(Test-Path app/src/main/assets/themes.js)) { throw 'Missing themes.js and Node.js not found' }
 if(!(Test-Path app/src/main/assets/trail.bin)){java '-Djava.awt.headless=true' -Xmx256m PackTrail.java}
 & "$tools\aapt2.exe" compile --dir app/src/main/res -o "$work\res.zip"
-& "$tools\aapt2.exe" link -o "$work\unsigned.apk" --manifest app/src/main/AndroidManifest.xml -I $api -A app/src/main/assets --java "$work\gen" -0 wav -0 bin --min-sdk-version 24 --target-sdk-version 35 --version-code 13 --version-name 2.6.2 --auto-add-overlay -R "$work\res.zip"
+& "$tools\aapt2.exe" link -o "$work\unsigned.apk" --manifest app/src/main/AndroidManifest.xml -I $api -A app/src/main/assets --java "$work\gen" -0 wav -0 bin --min-sdk-version 24 --target-sdk-version 35 --version-code 14 --version-name 2.7.0 --auto-add-overlay -R "$work\res.zip"
 $sources=(Get-ChildItem app/src/main/java -Recurse -Filter '*.java').FullName
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -classpath $api -d "$work\classes" $sources "$work\gen\com\sonora\music\R.java"
 if ($LASTEXITCODE -ne 0) { throw "javac failed" }

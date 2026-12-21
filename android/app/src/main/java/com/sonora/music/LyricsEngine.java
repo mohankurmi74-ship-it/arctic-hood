@@ -76,70 +76,81 @@ final class LyricsEngine {
             return out;
         }
 
-        // Resolve ISRC early if BiniLyrics is enabled & no ISRC provided (mirrors BitChord LyricsRepository)
-        String resolvedIsrc = (isrc != null && !isrc.isEmpty()) ? isrc : isrcCache.get(videoId);
-        if (resolvedIsrc == null && (disabled == null || !disabled.contains("BiniLyrics"))) {
-            try {
-                BiniHit bh = biniIdentify(cleanTitle, cleanArtist, album, durationMs, null);
-                if (bh != null && bh.isrc != null && !bh.isrc.isEmpty()) {
-                    resolvedIsrc = bh.isrc;
-                    if (videoId != null && !videoId.isEmpty()) isrcCache.put(videoId, resolvedIsrc);
-                }
-            } catch (Exception ignored) {}
-        }
-
-        final String knownIsrc = resolvedIsrc;
+        final String baseIsrc = (isrc != null && !isrc.isEmpty()) ? isrc : isrcCache.get(videoId);
         final String fTitle = cleanTitle, fArtist = cleanArtist;
 
         List<String> seq = new ArrayList<>();
         for (String p : DEFAULT_ORDER) {
             if (disabled != null && disabled.contains(p)) continue;
+            if ("Genius".equals(p)) continue;
             seq.add(p);
         }
 
-        // Launch all synced providers concurrently (skip Genius until needed)
-        Map<String, Future<LyricsResult>> futures = new LinkedHashMap<>();
+        // Launch all synced providers concurrently without blocking on ISRC first
+        ExecutorCompletionService<LyricsResult> ecs = new ExecutorCompletionService<>(POOL);
+        List<Future<LyricsResult>> futures = new ArrayList<>();
         for (String p : seq) {
-            if ("Genius".equals(p)) continue;
-            futures.put(p, POOL.submit(() -> queryOne(p, videoId, fTitle, fArtist, album, durationMs, knownIsrc)));
+            futures.add(ecs.submit(() -> {
+                String useIsrc = baseIsrc;
+                if ("BiniLyrics".equals(p) && (useIsrc == null || useIsrc.isEmpty())) {
+                    try {
+                        BiniHit bh = biniIdentify(fTitle, fArtist, album, durationMs, null);
+                        if (bh != null && bh.isrc != null && !bh.isrc.isEmpty()) {
+                            useIsrc = bh.isrc;
+                            if (videoId != null && !videoId.isEmpty()) isrcCache.put(videoId, useIsrc);
+                        }
+                    } catch (Exception ignored) {}
+                }
+                return queryOne(p, videoId, fTitle, fArtist, album, durationMs, useIsrc);
+            }));
         }
 
         LyricsResult lineFallback = null;
         LyricsResult plainFallback = null;
+        long deadline = System.currentTimeMillis() + 4500L;
+        int remaining = futures.size();
 
-        for (String p : seq) {
-            if ("Genius".equals(p)) {
-                if (lineFallback != null || plainFallback != null) continue;
-                LyricsResult g = queryOne("Genius", videoId, fTitle, fArtist, album, durationMs, knownIsrc);
-                if (g != null) { plainFallback = g; }
-                continue;
-            }
-            Future<LyricsResult> fut = futures.get(p);
-            if (fut == null) continue;
-            LyricsResult r = null;
-            try { r = fut.get(6500, TimeUnit.MILLISECONDS); } catch (Exception ignored) {}
-            if (r == null || r.lrc.isEmpty()) continue;
-            if (r.wordSynced) {
-                cancelAll(futures);
-                return toJson(r);
-            }
-            if (r.synced) {
-                if (!preferWordSync) {
-                    cancelAll(futures);
+        while (remaining > 0) {
+            long waitMs = deadline - System.currentTimeMillis();
+            if (waitMs <= 0) break;
+            try {
+                Future<LyricsResult> done = ecs.poll(waitMs, TimeUnit.MILLISECONDS);
+                if (done == null) break;
+                remaining--;
+                LyricsResult r = done.get();
+                if (r == null || r.lrc.isEmpty()) continue;
+                if (r.wordSynced) {
+                    cancelList(futures);
                     return toJson(r);
                 }
-                if (lineFallback == null) lineFallback = r;
-            } else if (plainFallback == null) {
-                plainFallback = r;
+                if (r.synced) {
+                    if (!preferWordSync) {
+                        cancelList(futures);
+                        return toJson(r);
+                    }
+                    if (lineFallback == null) {
+                        lineFallback = r;
+                        deadline = Math.min(deadline, System.currentTimeMillis() + 1200L);
+                    }
+                } else if (plainFallback == null) {
+                    plainFallback = r;
+                }
+            } catch (Exception ignored) {
+                remaining--;
             }
         }
-        cancelAll(futures);
-        LyricsResult winner = lineFallback != null ? lineFallback : plainFallback;
-        return winner != null ? toJson(winner) : new JSONObject().put("provider", "").put("lrc", "").put("wordSynced", false).put("synced", false);
+        cancelList(futures);
+
+        if (lineFallback != null) return toJson(lineFallback);
+        if ((disabled == null || !disabled.contains("Genius")) && plainFallback == null) {
+            LyricsResult g = queryOne("Genius", videoId, fTitle, fArtist, album, durationMs, baseIsrc);
+            if (g != null && !g.lrc.isEmpty()) plainFallback = g;
+        }
+        return plainFallback != null ? toJson(plainFallback) : new JSONObject().put("provider", "").put("lrc", "").put("wordSynced", false).put("synced", false);
     }
 
-    private static void cancelAll(Map<String, Future<LyricsResult>> futs) {
-        for (Future<LyricsResult> f : futs.values()) f.cancel(true);
+    private static void cancelList(List<Future<LyricsResult>> futs) {
+        for (Future<LyricsResult> f : futs) f.cancel(true);
     }
 
     private static JSONObject toJson(LyricsResult r) throws JSONException {

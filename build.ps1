@@ -45,6 +45,7 @@ $sources = @(
     "src\YtmFeaturesUi.cs",
     "src\Ambient.cs",
     "src\NotchWindow.cs",
+    "src\MiniPlayerWindow.cs",
     "src\Icons.cs",
     "src\ApiServices.cs",
     "src\YouTubeWebPlayer.cs",

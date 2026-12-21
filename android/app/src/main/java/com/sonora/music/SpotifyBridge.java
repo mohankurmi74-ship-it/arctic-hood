@@ -37,9 +37,6 @@ final class SpotifyBridge {
     private static final String[] SPOTIFY_URLS = {
         "https://open.spotify.com", "https://accounts.spotify.com", "https://www.spotify.com", "https://spotify.com"
     };
-    private static final String[] LOGIN_HOSTS = {
-        "spotify.com", "scdn.co", "google.com", "gstatic.com", "facebook.com", "apple.com"
-    };
 
     private static volatile Context appCtx;
     private static volatile String cachedBearer, cachedClientId, cachedClientToken, cachedClientVer, cachedDeviceId;
@@ -93,50 +90,180 @@ final class SpotifyBridge {
         } catch (Exception ignored) {}
     }
 
+    private static String extractSpDc(CookieManager cm) {
+        for (String u : SPOTIFY_URLS) {
+            String raw = cm.getCookie(u);
+            if (raw == null) continue;
+            for (String part : raw.split(";")) {
+                String t = part.trim();
+                if (t.startsWith("sp_dc=") && t.length() > 6) {
+                    return t.substring(6).trim();
+                }
+            }
+        }
+        return "";
+    }
+
     static void showLoginDialog(Activity act, Runnable onDone) {
         init(act);
         Dialog dlg = new Dialog(act, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+
+        android.widget.LinearLayout root = new android.widget.LinearLayout(act);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.rgb(18, 18, 18));
+
+        android.widget.LinearLayout bar = new android.widget.LinearLayout(act);
+        bar.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        int padH = Math.round(16 * act.getResources().getDisplayMetrics().density);
+        int padV = Math.round(10 * act.getResources().getDisplayMetrics().density);
+        bar.setPadding(padH, padV, padH, padV);
+        bar.setBackgroundColor(Color.rgb(24, 24, 28));
+
+        android.widget.TextView title = new android.widget.TextView(act);
+        title.setText("Connect Spotify");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(16);
+        title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        android.widget.LinearLayout.LayoutParams tp = new android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        bar.addView(title, tp);
+
+        android.widget.Button closeBtn = new android.widget.Button(act);
+        closeBtn.setText("Close");
+        closeBtn.setTextColor(Color.WHITE);
+        closeBtn.setBackgroundColor(Color.TRANSPARENT);
+        closeBtn.setOnClickListener(v -> dlg.dismiss());
+        bar.addView(closeBtn);
+
         WebView w = new WebView(act);
         w.setBackgroundColor(Color.rgb(18, 18, 18));
-        w.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        android.widget.LinearLayout.LayoutParams wp = new android.widget.LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        root.addView(bar);
+        root.addView(w, wp);
+
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         String ua = WebSettings.getDefaultUserAgent(act).replace("; wv)", ")");
         s.setUserAgentString(ua);
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
         cm.setAcceptThirdPartyCookies(w, true);
 
+        final String initialSpDc = extractSpDc(cm);
         final boolean[] sent = {false};
+        final Runnable[] poller = {null};
+
+        final Runnable checkDone = () -> {
+            if (sent[0] || !dlg.isShowing()) return;
+            String curUrl = w.getUrl();
+            String spDc = extractSpDc(cm);
+            if (spDc.isEmpty()) return;
+            boolean changed = !spDc.equals(initialSpDc);
+            boolean onOpen = curUrl != null && (curUrl.startsWith("https://open.spotify.com")
+                || curUrl.contains("accounts.spotify.com/en/status")
+                || curUrl.contains("accounts.spotify.com/status"));
+            if (!changed && !onOpen) return;
+            sent[0] = true;
+            cm.flush();
+            setSpDc(spDc);
+            if (poller[0] != null) main.removeCallbacks(poller[0]);
+            dlg.dismiss();
+            if (onDone != null) onDone.run();
+        };
+
+        poller[0] = new Runnable() {
+            @Override public void run() {
+                if (sent[0] || !dlg.isShowing()) return;
+                checkDone.run();
+                if (!sent[0] && dlg.isShowing()) main.postDelayed(this, 450L);
+            }
+        };
+
+        w.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                WebView.HitTestResult res = view.getHitTestResult();
+                if (res != null && res.getExtra() != null) view.loadUrl(res.getExtra());
+                return false;
+            }
+        });
         w.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 Uri u = req.getUrl();
-                if (u == null || !"https".equals(u.getScheme())) return true;
-                String h = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.ROOT);
-                for (String suf : LOGIN_HOSTS) if (h.equals(suf) || h.endsWith("." + suf)) return false;
-                return true;
+                if (u == null) return true;
+                String scheme = u.getScheme();
+                if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) return true;
+                if (u.toString().startsWith("https://open.spotify.com")) {
+                    main.post(checkDone);
+                }
+                return false;
+            }
+            @Override public void onPageStarted(WebView v, String url, Bitmap fav) {
+                main.post(checkDone);
+            }
+            @Override public void onLoadResource(WebView v, String url) {
+                if (url != null && (url.contains("spotify.com") || url.contains("challenge"))) {
+                    main.post(checkDone);
+                }
             }
             @Override public void onPageFinished(WebView v, String url) {
-                if (sent[0] || url == null || !url.startsWith("https://open.spotify.com")) return;
-                String raw = cm.getCookie("https://open.spotify.com");
-                if (raw == null) return;
-                for (String part : raw.split(";")) {
-                    String t = part.trim();
-                    if (t.startsWith("sp_dc=") && t.length() > 6) {
-                        sent[0] = true;
-                        setSpDc(t.substring(6));
-                        dlg.dismiss();
-                        if (onDone != null) onDone.run();
-                        break;
+                main.post(checkDone);
+            }
+        });
+        dlg.setContentView(root);
+        dlg.setCancelable(true);
+        dlg.setOnDismissListener(d -> {
+            if (poller[0] != null) main.removeCallbacks(poller[0]);
+            try { w.stopLoading(); w.destroy(); } catch (Exception ignored) {}
+        });
+        dlg.show();
+        w.loadUrl("https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F");
+        main.postDelayed(poller[0], 600L);
+    }
+
+    private static String[] tryDirectSessionFetch(String cookie) {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL("https://open.spotify.com/").openConnection();
+            c.setConnectTimeout(7000); c.setReadTimeout(9000);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", PlayerClient.WEB_USER_AGENT);
+            c.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
+            c.setRequestProperty("Cookie", "sp_dc=" + cookie);
+            if (c.getResponseCode() == 200) {
+                String sc = c.getHeaderField("Set-Cookie");
+                if (sc != null) {
+                    Matcher dm = Pattern.compile("sp_t=([^;]+)").matcher(sc);
+                    if (dm.find()) cachedDeviceId = dm.group(1);
+                }
+                String html = readUtf8(c.getInputStream());
+                Matcher cv = Pattern.compile("<script id=\"appServerConfig\" type=\"text/plain\">([^<]+)</script>").matcher(html);
+                if (cv.find()) {
+                    try {
+                        String jsonStr = new String(Base64.decode(cv.group(1), Base64.DEFAULT), "UTF-8");
+                        cachedClientVer = new JSONObject(jsonStr).optString("clientVersion", cachedClientVer);
+                    } catch (Exception ignored) {}
+                }
+                Matcher sm = Pattern.compile("<script id=\"session\" type=\"application/json\">([^<]+)</script>").matcher(html);
+                if (sm.find()) {
+                    JSONObject root = new JSONObject(sm.group(1));
+                    String tok = root.optString("accessToken");
+                    boolean anon = root.optBoolean("isAnonymous", false);
+                    if (!tok.isEmpty() && !anon) {
+                        long exp = root.optLong("accessTokenExpirationTimestampMs", System.currentTimeMillis() + 3600_000L);
+                        String cid = root.optString("clientId", "");
+                        return new String[]{tok, String.valueOf(exp), cid};
                     }
                 }
             }
-        });
-        dlg.setContentView(w);
-        dlg.setOnDismissListener(d -> { try { w.stopLoading(); w.destroy(); } catch (Exception ignored) {} });
-        dlg.show();
-        w.loadUrl("https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F");
+        } catch (Exception ignored) {
+        } finally {
+            if (c != null) c.disconnect();
+        }
+        return null;
     }
 
     private static String harvestAccessToken() throws Exception {
@@ -146,6 +273,14 @@ final class SpotifyBridge {
             long now = System.currentTimeMillis();
             if (cachedBearer != null && now < bearerExp - 30_000L) return cachedBearer;
 
+            String[] direct = tryDirectSessionFetch(cookie);
+            if (direct != null && direct[0] != null && !direct[0].isEmpty()) {
+                cachedBearer = direct[0];
+                bearerExp = Long.parseLong(direct[1]);
+                if (direct[2] != null && !direct[2].isEmpty()) cachedClientId = direct[2];
+                return cachedBearer;
+            }
+
             CompletableFuture<String[]> fut = new CompletableFuture<>();
             main.post(() -> {
                 try {
@@ -154,7 +289,6 @@ final class SpotifyBridge {
                     cm.setCookie("https://open.spotify.com/", "sp_dc=" + cookie + "; Domain=.spotify.com; Path=/; Secure");
                     cm.setCookie("https://accounts.spotify.com/", "sp_dc=" + cookie + "; Domain=.spotify.com; Path=/; Secure");
                     cm.flush();
-                    WebStorage.getInstance().deleteOrigin("https://open.spotify.com");
 
                     WebView w = new WebView(appCtx);
                     WebSettings s = w.getSettings();
@@ -164,13 +298,14 @@ final class SpotifyBridge {
                     cm.setAcceptThirdPartyCookies(w, true);
 
                     final String hook =
-                        "(function(){if(window.__spHook)return;window.__spHook=true;" +
+                        "(function(){try{var se=document.getElementById('session');if(se&&se.textContent)__spTok.onPayload(se.textContent);}catch(e){}" +
+                        "if(window.__spHook)return;window.__spHook=true;" +
                         "var rep=function(b){try{__spTok.onPayload(b);}catch(e){}};" +
                         "var of=window.fetch;if(of)window.fetch=function(i){var u=(i&&i.url)?i.url:i;var r=of.apply(this,arguments);" +
-                        "if(String(u).indexOf('/api/token')!==-1){r.then(function(x){x.clone().text().then(rep).catch(function(){});}).catch(function(){});}return r;};" +
+                        "if(String(u).indexOf('/api/token')!==-1||String(u).indexOf('get_access_token')!==-1){r.then(function(x){x.clone().text().then(rep).catch(function(){});}).catch(function(){});}return r;};" +
                         "var oo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){this.__su=u;return oo.apply(this,arguments);};" +
                         "var os=XMLHttpRequest.prototype.send;XMLHttpRequest.prototype.send=function(){var x=this;" +
-                        "x.addEventListener('load',function(){if(String(x.__su||'').indexOf('/api/token')!==-1)rep(x.responseText);});return os.apply(this,arguments);};})();";
+                        "x.addEventListener('load',function(){var u=String(x.__su||'');if(u.indexOf('/api/token')!==-1||u.indexOf('get_access_token')!==-1)rep(x.responseText);});return os.apply(this,arguments);};})();";
 
                     w.addJavascriptInterface(new Object() {
                         @JavascriptInterface public void onPayload(String payload) {
